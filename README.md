@@ -50,3 +50,7 @@ For tool and JSON requests the current schema accepts only a highlight proposal 
 ## Windows helper
 
 The Windows-only [watchdog](platform/windows/stop.ts) launches a fixed [native executable](native/Stop/Program.cs) with inherited pipes. Run `dotnet run --project native/Stop.Tests -c Release` with the app closed to check hotkey registration, conflicts, lease expiry and simulated input release. The Windows jobs also run a separate Electron process with its main event loop deliberately stalled. No capture, live model or desktop input is enabled yet.
+
+## Windows accessibility fixture
+
+Run `dotnet run --project native/Observe.Tests -c Release` on an interactive Windows desktop. The test creates its own foreground window and verifies a button, stable references and rejection of a password field. The [metadata reader](native/Observe/WindowsSource.cs) collects roles and bounds only. The panel remains disconnected until explicit observation consent, indicators and scope checks are available. See [the safety review](docs/security/B06.md).
