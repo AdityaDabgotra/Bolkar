@@ -136,7 +136,11 @@ function Panel() {
           Stop
         </button>
       </div>
-      <footer>Screen off · Microphone off · Mock model</footer>
+      <footer>
+        Screen off · Microphone off · Mock model
+        <br />
+        Emergency exit: Ctrl+Alt+Shift+Esc
+      </footer>
     </main>
   );
 }

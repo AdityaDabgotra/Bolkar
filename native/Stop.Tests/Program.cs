@@ -34,7 +34,8 @@ internal static class Program
                 Check(!gate.Armed, "gate must close before release");
                 held = capture = microphone = false;
                 released = Stopwatch.GetTimestamp();
-            })) { IsBackground = true };
+            }));
+            owner.IsBackground = true;
             owner.Start();
             Check(SpinWait.SpinUntil(() => gate.Armed, 2000), "registration");
             var collision = new StopGate();

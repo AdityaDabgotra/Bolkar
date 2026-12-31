@@ -37,7 +37,7 @@ jobs:
         run: |
           npm run format
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          foreach ($file in (git diff --name-only -- src tests scripts package.json tsconfig.json biome.json)) {
+          foreach ($file in (git diff --name-only -- src platform tests scripts package.json tsconfig.json biome.json)) {
             $text = Get-Content -Raw -Encoding utf8 -LiteralPath $file
             Write-Output ("FORMAT_PREVIEW " + (ConvertTo-Json -Compress -InputObject @($file,$text)))
           }

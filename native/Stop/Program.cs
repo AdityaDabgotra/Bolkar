@@ -17,7 +17,8 @@ internal static class Program
             }
             catch (IOException) { }
             finally { gate.Disconnect(); }
-        }) { IsBackground = true };
+        });
+        reader.IsBackground = true;
         reader.Start();
         var result = gate.Run(() => Console.WriteLine("READY"), () => { });
         Console.WriteLine(result);
