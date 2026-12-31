@@ -60,3 +60,5 @@ See the [design note](docs/design/B05-emergency-stop.md). Complete and verify th
 ## B06 in progress
 
 See the [design note](docs/design/B06-safe-uia.md). Complete and verify this feature on Windows before merge.
+
+The first Windows fixture failed to resolve its button in both [preview](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52965189113) and [full CI](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52965189131) on a82c54a. Synthetic policy cases passed. The reader returned no targets. Batching the approved metadata properties and adding fixture-only diagnostics. Keep the same assertions and safety limits. Stop for assistance if the same failure occurs a third time.

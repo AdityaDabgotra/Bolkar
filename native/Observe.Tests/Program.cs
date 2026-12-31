@@ -38,8 +38,22 @@ internal static class Program
                     process.MainModule!.FileName);
                 var source = new WindowsSource();
                 Check(source.IsCurrent(owner), "foreground and desktop");
-                var scope = new Scope(owner, source);
+                var scope = new Scope(owner, source, Console.WriteLine);
                 var first = await Task.Run(scope.Read);
+                if (first.Length == 0)
+                {
+                    Console.WriteLine("Empty observation. Reading fixture metadata for diagnosis.");
+                    await Task.Run(() =>
+                    {
+                        var start = Stopwatch.GetTimestamp();
+                        foreach (var item in source.Walk(owner).Take(128))
+                        {
+                            var bounds = !item.Bounds.IsEmpty && item.Bounds.Width > 0 && item.Bounds.Height > 0;
+                            Console.WriteLine($"role={item.Role} depth={item.Depth} visible={item.Visible} bounds={bounds}");
+                        }
+                        Console.WriteLine($"Walk time {Stopwatch.GetElapsedTime(start).TotalMilliseconds:F1} ms");
+                    });
+                }
                 Check(first.Any(entry => entry.Role == ControlType.Button.Id), "real fixture button");
                 var again = await Task.Run(scope.Read);
                 Check(first.SequenceEqual(again), "stable references");

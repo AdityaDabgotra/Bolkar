@@ -19,22 +19,30 @@ internal sealed class WindowsSource : ISource
 
     public IEnumerable<Metadata> Walk(WindowIdentity owner)
     {
-        var root = AutomationElement.FromHandle(owner.Handle);
+        var cache = new CacheRequest { TreeScope = TreeScope.Element };
+        cache.Add(AutomationElement.ProcessIdProperty);
+        cache.Add(AutomationElement.IsPasswordProperty);
+        cache.Add(AutomationElement.ControlTypeProperty);
+        cache.Add(AutomationElement.IsOffscreenProperty);
+        cache.Add(AutomationElement.BoundingRectangleProperty);
+        cache.Add(AutomationElement.RuntimeIdProperty);
+        AutomationElement root;
+        using (cache.Activate()) root = AutomationElement.FromHandle(owner.Handle);
         var walker = TreeWalker.RawViewWalker;
         return Enumerate(root, 0);
 
         IEnumerable<Metadata> Enumerate(AutomationElement element, int depth)
         {
-            if (depth > 12 || element.Current.ProcessId != owner.Pid || !IsCurrent(owner))
-                throw new InvalidOperationException();
-            var secret = element.GetCurrentPropertyValue(AutomationElement.IsPasswordProperty, true);
-            if (secret is not false) throw new InvalidOperationException();
-            var id = element.GetRuntimeId();
+            if (depth > 12 || element.Cached.ProcessId != owner.Pid || !IsCurrent(owner))
+                throw new InvalidOperationException("scope");
+            var secret = element.GetCachedPropertyValue(AutomationElement.IsPasswordProperty, true);
+            if (secret is not false) throw new InvalidOperationException("protected or unknown");
+            var id = (int[])element.GetCachedPropertyValue(AutomationElement.RuntimeIdProperty, true);
             if (id.Length == 0) throw new InvalidOperationException();
-            var visible = !element.Current.IsOffscreen;
-            yield return new Metadata(string.Join(".", id), element.Current.ControlType.Id,
-                element.Current.BoundingRectangle, visible, false, depth);
-            for (var child = walker.GetFirstChild(element); child != null; child = walker.GetNextSibling(child))
+            var visible = !element.Cached.IsOffscreen;
+            yield return new Metadata(string.Join(".", id), element.Cached.ControlType.Id,
+                element.Cached.BoundingRectangle, visible, false, depth);
+            for (var child = walker.GetFirstChild(element, cache); child != null; child = walker.GetNextSibling(child, cache))
             {
                 foreach (var entry in Enumerate(child, depth + 1)) yield return entry;
             }

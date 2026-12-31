@@ -13,7 +13,7 @@ internal interface ISource
     IEnumerable<Metadata> Walk(WindowIdentity owner);
 }
 
-internal sealed class Scope(WindowIdentity owner, ISource source)
+internal sealed class Scope(WindowIdentity owner, ISource source, Action<string>? diagnostic = null)
 {
     private readonly object sync = new();
     private readonly Dictionary<string, string> references = new(StringComparer.Ordinal);
@@ -41,8 +41,9 @@ internal sealed class Scope(WindowIdentity owner, ISource source)
         }
     }
 
-    private Target[] Deny()
+    private Target[] Deny([System.Runtime.CompilerServices.CallerLineNumber] int line = 0)
     {
+        diagnostic?.Invoke($"Observation denied at guard {line}");
         lock (sync)
         {
             generation++;
@@ -89,8 +90,9 @@ internal sealed class Scope(WindowIdentity owner, ISource source)
                 return result.ToArray();
             }
         }
-        catch (Exception)
+        catch (Exception error)
         {
+            diagnostic?.Invoke(error.GetType().Name);
             return Deny();
         }
         finally
