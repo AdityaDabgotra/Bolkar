@@ -1,0 +1,31 @@
+name: Developer feedback
+on:
+  push:
+    branches: ['feature/**']
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - name: Show any required formatting before running the full PR suite
+        shell: pwsh
+        run: |
+          npm run format
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          foreach ($file in (git diff --name-only -- src tests scripts package.json tsconfig.json biome.json)) {
+            $text = Get-Content -Raw -Encoding utf8 -LiteralPath $file
+            Write-Output ("FORMAT_PREVIEW " + (ConvertTo-Json -Compress -InputObject @($file,$text)))
+          }
+      - run: npm run verify
+      - run: npm run demo

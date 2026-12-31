@@ -15,7 +15,8 @@
     "allowJs": true,
     "checkJs": true,
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true
   },
-  "include": ["src/**/*", "scripts/*.mjs", "tests/*.mjs"]
+  "include": ["src/**/*", "scripts/*.mjs", "tests/*.mjs", "tests/*.ts"]
 }

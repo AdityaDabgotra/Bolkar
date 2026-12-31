@@ -10,7 +10,7 @@ Use Node 24 with npm. The keyless command-line demo needs no dependencies.
 
 ```powershell
 node scripts/demo.mjs
-node --test tests/mock.test.mjs tests/integration.test.mjs
+npm test
 ```
 
 Use the following commands for a clean checkout.
@@ -28,3 +28,9 @@ Run `gitleaks git --redact --no-banner .` separately for the history scan. The v
 ## License
 
 MIT for the original code. Models, voices and external software carry their respective licenses.
+
+## Model interface
+
+Implement the Model interface in [model.ts](src/core/model.ts) and pass a request and an AbortSignal to collect. The [scripted mock](src/core/scripted.ts) supplies deterministic events for unit tests. It accepts text and synthetic image data. It can delay a reply or simulate a provider failure.
+
+For tool and JSON requests the current schema accepts only a highlight proposal for a supplied target, for example `{"action":"highlight","target":"search"}`. In text mode the same bytes stay plain text. No proposal executes a desktop operation. See [the tests](tests/model.test.ts) and [review](docs/security/B01.md) for the failure cases.
