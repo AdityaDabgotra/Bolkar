@@ -1,0 +1,49 @@
+import assert from "node:assert/strict";
+import { readFile, readdir } from "node:fs/promises";
+import { join } from "node:path";
+import ts from "typescript";
+
+const denied = new Set([
+  "child_process", "vm", "worker_threads", "net", "http", "https", "tls", "dgram",
+]);
+/** @type {string[]} */
+const errors = [];
+for (const name of await readdir("src", { recursive: true })) {
+  if (!/\.[cm]?[jt]sx?$/.test(name)) continue;
+  const file = join("src", name);
+  const source = ts.createSourceFile(file, await readFile(file, "utf8"), ts.ScriptTarget.Latest, true);
+
+  /** @param {ts.Node} node */
+  function check(node) {
+    if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier)) {
+      const specifier = node.moduleSpecifier.text.replace(/^node:/, "");
+      if (denied.has(specifier) || (specifier === "electron" && name !== "main.ts")) {
+        errors.push(file + " imports " + specifier);
+      }
+    }
+    if (ts.isCallExpression(node) || ts.isNewExpression(node)) {
+      const target = node.expression.getText(source);
+      if (/(^|\.)(eval|Function|fetch|WebSocket|require|import|executeJavaScript)$/.test(target)) {
+        errors.push(file + " calls " + target);
+      }
+    }
+    if (ts.isPropertyAssignment(node)) {
+      const key = node.name.getText(source);
+      const value = node.initializer.getText(source);
+      if (["nodeIntegration", "webviewTag"].includes(key) && value !== "false") {
+        errors.push(file + " enables " + key);
+      }
+      if (["sandbox", "webSecurity", "contextIsolation"].includes(key) && value !== "true") {
+        errors.push(file + " fails to enforce " + key);
+      }
+    }
+    ts.forEachChild(node, check);
+  }
+  check(source);
+}
+assert.deepEqual(errors, []);
+const html = await readFile("src/index.html", "utf8");
+for (const directive of ["default-src 'none'", "connect-src 'none'", "object-src 'none'"]) {
+  assert.ok(html.includes(directive), directive);
+}
+console.log("Desktop source boundary checks passed");
