@@ -15,10 +15,11 @@
     "format:check": "biome format src scripts tests package.json tsconfig.json biome.json",
     "lint": "biome lint --error-on-warnings src scripts tests",
     "typecheck": "tsc --noEmit",
-    "test:unit": "node --test tests/mock.test.mjs tests/model.test.ts",
+    "test:unit": "node --test tests/mock.test.mjs tests/model.test.ts tests/panel.test.ts",
     "test:integration": "node --test tests/integration.test.mjs tests/model.integration.ts",
     "test": "npm run test:unit && npm run test:integration",
     "build": "node scripts/build.mjs",
+    "test:desktop": "electron tests/desktop.cjs --panel-key=K",
     "start": "npm run build && electron .",
     "security:static": "node scripts/security.mjs",
     "verify": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build && npm run security:static && npm audit --audit-level=high"
