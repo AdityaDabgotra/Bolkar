@@ -26,6 +26,20 @@ jobs:
           go install github.com/zricethezav/gitleaks/v8@v8.24.3
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & (Join-Path $env:GOBIN 'gitleaks.exe') git --redact --no-banner .
+      - name: Compile and audit the Windows stop gate
+        shell: pwsh
+        env:
+          DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+        run: |
+          dotnet build native/Stop.Tests -c Release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet format native/Stop.Tests/Stop.Tests.csproj whitespace --verify-no-changes --no-restore
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet format native/Stop/Stop.csproj whitespace --verify-no-changes --no-restore
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet list native/Stop.Tests package --vulnerable --include-transitive
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet run --project native/Stop.Tests -c Release --no-build
       - run: npm ci --ignore-scripts
       - run: npm run verify
       - run: npm run demo
