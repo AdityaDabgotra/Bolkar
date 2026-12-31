@@ -1,0 +1,115 @@
+using System.Diagnostics;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Interop;
+using Bolkar.Observe;
+
+internal static class Program
+{
+    private static void Check(bool pass, string detail)
+    {
+        if (!pass) throw new InvalidOperationException(detail);
+    }
+
+    [STAThread]
+    private static int Main()
+    {
+        TestPolicy();
+        var app = new Application();
+        var button = new Button { Content = "Fixture" };
+        var window = new Window
+        {
+            WindowStyle = WindowStyle.None,
+            ResizeMode = ResizeMode.NoResize,
+            Width = 320,
+            Height = 200,
+            Content = button
+        };
+        window.ContentRendered += async (_, _) =>
+        {
+            try
+            {
+                window.Activate();
+                button.Focus();
+                using var process = Process.GetCurrentProcess();
+                var handle = new WindowInteropHelper(window).Handle;
+                var owner = new WindowIdentity(handle, process.Id, process.StartTime.ToUniversalTime().Ticks,
+                    process.MainModule!.FileName);
+                var source = new WindowsSource();
+                Check(source.IsCurrent(owner), "foreground and desktop");
+                var scope = new Scope(owner, source);
+                var first = await Task.Run(scope.Read);
+                Check(first.Any(entry => entry.Role == ControlType.Button.Id), "real fixture button");
+                var again = await Task.Run(scope.Read);
+                Check(first.SequenceEqual(again), "stable references");
+                window.Content = new PasswordBox();
+                window.UpdateLayout();
+                Check((await Task.Run(scope.Read)).Length == 0, "password rejected");
+                Console.WriteLine("Windows UIA fixture passed");
+                app.Shutdown(0);
+            }
+            catch (Exception error)
+            {
+                Console.Error.WriteLine(error);
+                app.Shutdown(1);
+            }
+        };
+        return app.Run(window);
+    }
+
+    private static void TestPolicy()
+    {
+        var owner = new WindowIdentity(1, 7, 42, "demo.exe");
+        var fake = new Fixture();
+        var scope = new Scope(owner, fake);
+        var safe = new Metadata("1", 1, new Rect(-20, 20, 9, 10), true, false, 0);
+        fake.Items = [safe];
+        var first = scope.Read().Single();
+        Check(first.Reference == scope.Read().Single().Reference, "same target");
+        scope.SetBlocked(["DEMO.exe"]);
+        Check(scope.Read().Length == 0 && fake.Calls == 2, "block before traversal");
+        scope.SetBlocked([]);
+        Check(first.Reference != scope.Read().Single().Reference, "stale reference");
+        fake.Normal = false;
+        Check(scope.Read().Length == 0 && fake.Calls == 3, "secure desktop");
+        fake.Normal = true;
+        foreach (var unsafeItem in new[]
+        {
+            safe with { Password = true },
+            safe with { Password = null },
+            safe with { Depth = 13 },
+            safe with { Bounds = Rect.Empty },
+            safe with { Id = "" }
+        })
+        {
+            fake.Items = [unsafeItem];
+            Check(scope.Read().Length == 0, "unsafe metadata");
+        }
+        fake.Items = Enumerable.Range(0, 129).Select(i => safe with { Id = i.ToString() });
+        Check(scope.Read().Length == 0, "oversize");
+        fake.Items = [safe, safe];
+        Check(scope.Read().Length == 0, "duplicate");
+        fake.Items = [safe];
+        fake.During = () => scope.SetBlocked(["demo.exe"]);
+        Check(scope.Read().Length == 0, "mid-task revocation");
+        Console.WriteLine("Scope policy checks passed");
+    }
+
+    private sealed class Fixture : ISource
+    {
+        internal bool Normal = true;
+        internal int Calls;
+        internal Action? During;
+        internal IEnumerable<Metadata> Items = [];
+
+        public bool IsCurrent(WindowIdentity owner) => Normal;
+
+        public IEnumerable<Metadata> Walk(WindowIdentity owner)
+        {
+            Calls++;
+            During?.Invoke();
+            return Items;
+        }
+    }
+}
