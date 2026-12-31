@@ -1,24 +1,34 @@
-import { app, BrowserWindow, session } from "electron";
+import { app, BrowserWindow, globalShortcut, session } from "electron";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+import { shortcut } from "./core/panel.ts";
 
 app.enableSandbox();
 app.on("window-all-closed", () => app.quit());
+app.on("will-quit", () => globalShortcut.unregisterAll());
 
 async function start() {
   await app.whenReady();
   const isolated = session.fromPartition("bolkar-demo");
   isolated.setPermissionCheckHandler(() => false);
   isolated.setPermissionRequestHandler((_contents, _permission, respond) => respond(false));
+  const urls = new Set(
+    ["index.html", "panel.js", "panel.css"].map((asset) => pathToFileURL(join(__dirname, asset)).href),
+  );
   isolated.webRequest.onBeforeRequest((request, respond) => {
-    respond({ cancel: !request.url.startsWith("file:") });
+    const url = new URL(request.url);
+    url.search = "";
+    url.hash = "";
+    respond({ cancel: !urls.has(url.href) });
   });
 
   const window = new BrowserWindow({
-    width: 500,
-    height: 670,
-    minWidth: 420,
-    minHeight: 580,
+    width: 490,
+    height: 800,
+    minWidth: 400,
+    minHeight: 500,
     title: "Bolkar",
+    alwaysOnTop: true,
     backgroundColor: "#112322",
     autoHideMenuBar: true,
     show: false,
@@ -35,10 +45,19 @@ async function start() {
   window.webContents.on("will-navigate", (event) => event.preventDefault());
   window.webContents.on("will-attach-webview", (event) => event.preventDefault());
   window.once("ready-to-show", () => window.show());
-  await window.loadFile(join(__dirname, "index.html"));
+  const key = shortcut(process.argv);
+  const registered = globalShortcut.register(key, () => {
+    if (window.isVisible() && !window.isMinimized()) {
+      window.hide();
+    } else {
+      window.show();
+      window.focus();
+    }
+  });
+  await window.loadFile(join(__dirname, "index.html"), { query: { key: registered ? key : "" } });
 }
 
 start().catch(() => {
-  console.error("Bolkar could not load the local demo.");
+  console.error("Bolkar could not load the local demo. Check the panel key and installation.");
   app.exit(1);
 });
