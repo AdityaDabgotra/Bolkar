@@ -1,5 +1,7 @@
 import { useEffect, useReducer, useState } from "react";
 import { createRoot } from "react-dom/client";
+import { demoLimits, simulatedWindow } from "./core/demo.ts";
+import { Session } from "./core/session.ts";
 import { initial, transition } from "./core/panel.ts";
 
 const key = new URLSearchParams(location.search).get("key");
@@ -12,11 +14,34 @@ function Panel() {
   const active = running || phase === "Paused";
   const found = step >= 2 && phase !== "Stopped";
 
-  useEffect(() => {
-    if (!running) return;
-    const id = setTimeout(() => dispatch({ type: "tick", generation, step }), 1500);
-    return () => clearTimeout(id);
-  }, [running, generation, step]);
+  const [session] = useState(() => new Session());
+  const [dirty, setDirty] = useState(false);
+  useEffect(() => () => session.stop(), [session]);
+
+  function launch(resume: boolean) {
+    const next = generation + 1;
+    const advance = (index: number) => dispatch({ type: "tick", generation: next, step: index });
+    const ports = simulatedWindow(advance);
+    const result = resume ? session.resume(ports) : session.submit(ports, demoLimits);
+    dispatch(resume ? { type: "resume" } : { type: "submit", input });
+    setDirty(false);
+    void result.then((report) => {
+      if (!report) return;
+      if (report.reason === "complete") advance(2);
+      else dispatch({ type: "stop" });
+    });
+  }
+
+  function pause() {
+    session.pause();
+    dispatch({ type: "pause" });
+  }
+
+  function stop() {
+    session.stop();
+    setDirty(false);
+    dispatch({ type: "stop" });
+  }
 
   return (
     <main>
@@ -31,7 +56,7 @@ function Panel() {
       <form
         onSubmit={(event) => {
           event.preventDefault();
-          if (input.trim()) dispatch({ type: "submit", input });
+          if (input.trim() && input.length <= 500) launch(false);
         }}
       >
         <fieldset disabled={active}>
@@ -57,7 +82,11 @@ function Panel() {
             spellCheck={false}
             value={input}
             onChange={(event) => {
-              if (running) dispatch({ type: "pause" });
+              if (active) {
+                session.edit();
+                setDirty(true);
+                dispatch({ type: "pause" });
+              }
               setInput(event.target.value);
             }}
           />
@@ -94,15 +123,16 @@ function Panel() {
           <li key={id}>{message}</li>
         ))}
       </ol>
+      {dirty && <p>Submit your edit to restart the simulation.</p>}
       <div className="controls">
         <button
           type="button"
-          disabled={!active}
-          onClick={() => dispatch({ type: running ? "pause" : "resume" })}
+          disabled={!active || dirty}
+          onClick={() => (running ? pause() : launch(true))}
         >
           {phase === "Paused" ? "Resume" : "Pause"}
         </button>
-        <button type="button" disabled={!active} onClick={() => dispatch({ type: "stop" })}>
+        <button type="button" disabled={!active} onClick={stop}>
           Stop
         </button>
       </div>
