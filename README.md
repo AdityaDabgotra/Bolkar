@@ -40,3 +40,7 @@ MIT for the original code. Models, voices and external software carry their resp
 Implement the Model interface in [model.ts](src/core/model.ts) and pass a request and an AbortSignal to collect. The [scripted mock](src/core/scripted.ts) supplies deterministic events for unit tests. It accepts text and synthetic image data. It can delay a reply or simulate a provider failure.
 
 For tool and JSON requests the current schema accepts only a highlight proposal for a supplied target, for example `{"action":"highlight","target":"search"}`. In text mode the same bytes stay plain text. No proposal executes a desktop operation. See [the tests](tests/model.test.ts) and [review](docs/security/B01.md) for the failure cases.
+
+## Task loop
+
+[runTask](src/core/loop.ts) takes trusted observation, planning, authorization, action and verification callbacks. It reserves per-call ceilings before planning and reports a terminal reason, attempted plans, verified actions and retained charges. Costs are integer millionths of the configured currency. The [integration fixture](tests/loop.integration.ts) demonstrates two simulated steps with zero API cost. The panel continues to use its demonstration state until the interruption controller is integrated.
