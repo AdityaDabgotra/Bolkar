@@ -55,7 +55,7 @@ export function transition(state: PanelState, command: Command): PanelState {
     case "pause":
       return state.phase === "Running" ? status("Paused") : state;
     case "resume":
-      return state.phase === "Paused" ? status("Running") : state;
+      return state.phase === "Paused" ? { ...status("Running"), step: 0 } : state;
     case "tick": {
       if (
         state.phase !== "Running" ||
