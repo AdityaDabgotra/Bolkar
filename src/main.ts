@@ -64,6 +64,8 @@ async function start() {
 }
 
 start().catch(() => {
-  console.error("Bolkar could not load the local demo. Check the emergency shortcut, panel key and installation.");
+  console.error(
+    "Bolkar could not load the local demo. Check the emergency shortcut, panel key and installation.",
+  );
   app.exit(1);
 });

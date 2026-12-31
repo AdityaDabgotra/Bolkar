@@ -52,3 +52,5 @@ See the [design note](docs/design/B04-interrupt.md). Complete and verify this fe
 ## B05 in progress
 
 See the [design note](docs/design/B05-emergency-stop.md). Complete and verify this feature on Windows before merge.
+
+[Windows preview](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52963855304) passed 27 tests and Electron smoke, formatting, lint, strict types, production build, static checks and npm audit. Applied the reviewed formatting preview. See the [security review](docs/security/B05.md). Verify final head and main before continuing.
