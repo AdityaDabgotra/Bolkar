@@ -17,7 +17,7 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
-      - run: npm install --package-lock-only --ignore-scripts --save-dev --save-exact esbuild@0.28.2
+      - run: npm install --package-lock-only --ignore-scripts
       - run: npm ci --ignore-scripts
       - run: npm run format
       - name: Report the generated lockfile and formatted sources for review
