@@ -4,11 +4,7 @@
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "jsx": "react-jsx",
-    "types": [
-      "node",
-      "react",
-      "react-dom"
-    ],
+    "types": ["node", "react", "react-dom"],
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "noImplicitOverride": true,
@@ -21,9 +17,5 @@
     "noEmit": true,
     "verbatimModuleSyntax": true
   },
-  "include": [
-    "src/**/*",
-    "scripts/*.mjs",
-    "tests/*.mjs"
-  ]
+  "include": ["src/**/*", "scripts/*.mjs", "tests/*.mjs"]
 }

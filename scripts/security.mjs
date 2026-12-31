@@ -4,37 +4,49 @@ import { join } from "node:path";
 import ts from "typescript";
 
 const denied = new Set([
-  "child_process", "vm", "worker_threads", "net", "http", "https", "tls", "dgram",
+  "child_process",
+  "vm",
+  "worker_threads",
+  "net",
+  "http",
+  "https",
+  "tls",
+  "dgram",
 ]);
 /** @type {string[]} */
 const errors = [];
 for (const name of await readdir("src", { recursive: true })) {
   if (!/\.[cm]?[jt]sx?$/.test(name)) continue;
   const file = join("src", name);
-  const source = ts.createSourceFile(file, await readFile(file, "utf8"), ts.ScriptTarget.Latest, true);
+  const source = ts.createSourceFile(
+    file,
+    await readFile(file, "utf8"),
+    ts.ScriptTarget.Latest,
+    true,
+  );
 
   /** @param {ts.Node} node */
   function check(node) {
     if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier)) {
       const specifier = node.moduleSpecifier.text.replace(/^node:/, "");
       if (denied.has(specifier) || (specifier === "electron" && name !== "main.ts")) {
-        errors.push(file + " imports " + specifier);
+        errors.push(`${file} imports ${specifier}`);
       }
     }
     if (ts.isCallExpression(node) || ts.isNewExpression(node)) {
       const target = node.expression.getText(source);
       if (/(^|\.)(eval|Function|fetch|WebSocket|require|import|executeJavaScript)$/.test(target)) {
-        errors.push(file + " calls " + target);
+        errors.push(`${file} calls ${target}`);
       }
     }
     if (ts.isPropertyAssignment(node)) {
       const key = node.name.getText(source);
       const value = node.initializer.getText(source);
       if (["nodeIntegration", "webviewTag"].includes(key) && value !== "false") {
-        errors.push(file + " enables " + key);
+        errors.push(`${file} enables ${key}`);
       }
       if (["sandbox", "webSecurity", "contextIsolation"].includes(key) && value !== "true") {
-        errors.push(file + " fails to enforce " + key);
+        errors.push(`${file} fails to enforce ${key}`);
       }
     }
     ts.forEachChild(node, check);

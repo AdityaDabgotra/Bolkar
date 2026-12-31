@@ -3,8 +3,14 @@ import test from "node:test";
 import { mockTask } from "../src/core/mock.mjs";
 
 test("produces one ordered, read-only guide", async () => {
-  const events = await Array.fromAsync(mockTask("find-search", new AbortController().signal));
-  assert.deepEqual(events.map((event) => event.kind), ["observe", "guide", "finish"]);
+  const events = [];
+  for await (const event of mockTask("find-search", new AbortController().signal)) {
+    events.push(event);
+  }
+  assert.deepEqual(
+    events.map((event) => event.kind),
+    ["observe", "guide", "finish"],
+  );
   assert.ok(events[1]?.kind === "guide");
   assert.equal(events[1].target, "search");
 });

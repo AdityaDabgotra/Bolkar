@@ -29,15 +29,26 @@ function Panel() {
   return (
     <main>
       <header>
-        <strong><span aria-hidden="true">◍</span> Bolkar</strong>
+        <strong>
+          <span aria-hidden="true">◍</span> Bolkar
+        </strong>
         <small>Local demo</small>
       </header>
       <h1>Find the search box</h1>
       <p>Try a guided task in a sample window. Your desktop stays private.</p>
       <section aria-label="Sample window">
-        <div className="bar">Files <span aria-hidden="true">•••</span></div>
+        <div className="bar">
+          Files <span aria-hidden="true">•••</span>
+        </div>
         <div className={found ? "field found" : "field"}>
-          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            aria-hidden="true"
+          >
             <circle cx="8" cy="8" r="6" strokeWidth="2" />
             <path d="M13 13L18 18" strokeWidth="2" />
           </svg>
@@ -49,7 +60,9 @@ function Panel() {
       </button>
       <h2>Task log</h2>
       <ol aria-live="polite">
-        {steps.map((step) => <li key={step}>{step}</li>)}
+        {steps.map((step) => (
+          <li key={step}>{step}</li>
+        ))}
       </ol>
       <footer>Screen off · Microphone off · Mock model</footer>
     </main>

@@ -2,7 +2,7 @@ name: Bootstrap dependencies
 on:
   push:
     branches: [feature/bootstrap]
-    paths: ['.github/workflows/bootstrap.yml', 'package.json']
+    paths: ['.github/workflows/bootstrap.yml', 'package.json', 'package-lock.json', 'tests/**', 'src/**', 'scripts/**', 'tsconfig.json']
 permissions:
   contents: read
 jobs:
