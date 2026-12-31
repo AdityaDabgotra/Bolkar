@@ -16,12 +16,15 @@ internal static class Program
     private static int Main()
     {
         TestPolicy();
+        CaptureTests.Policy();
         var app = new Application();
         var button = new Button { Content = "Fixture" };
         var window = new Window
         {
             WindowStyle = WindowStyle.None,
             ResizeMode = ResizeMode.NoResize,
+            Left = 280,
+            Top = 160,
             Width = 320,
             Height = 200,
             Content = button
@@ -57,6 +60,7 @@ internal static class Program
                 Check(first.Any(entry => entry.Role == ControlType.Button.Id), "real fixture button");
                 var again = await Task.Run(scope.Read);
                 Check(first.SequenceEqual(again), "stable references");
+                await CaptureTests.Real(window, scope, handle);
                 window.Content = new PasswordBox();
                 window.UpdateLayout();
                 Check((await Task.Run(scope.Read)).Length == 0, "password rejected");
