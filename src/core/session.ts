@@ -58,7 +58,10 @@ export class Session {
       this.budget = undefined;
       return result;
     });
-    this.queued = run.then(() => undefined, () => undefined);
+    this.queued = run.then(
+      () => undefined,
+      () => undefined,
+    );
     return run;
   }
 }

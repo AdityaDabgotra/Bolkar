@@ -44,3 +44,5 @@ See the [design note](docs/design/B03-task-loop.md). Complete and verify this fe
 ## B04 in progress
 
 See the [design note](docs/design/B04-interrupt.md). Complete and verify this feature on Windows before merge.
+
+[Windows preview](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52962662038) passed 26 tests and Electron smoke, formatting, lint, strict types, production build, static checks and npm audit. Applied the reviewed formatting preview. See the [security review](docs/security/B04.md). Verify final head and main before continuing.
