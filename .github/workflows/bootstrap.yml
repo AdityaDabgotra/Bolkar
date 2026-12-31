@@ -1,0 +1,32 @@
+name: Bootstrap dependencies
+on:
+  push:
+    branches: [feature/bootstrap]
+    paths: ['.github/workflows/bootstrap.yml', 'package.json', 'package-lock.json', 'tests/**', 'src/**', 'scripts/**', 'tsconfig.json']
+permissions:
+  contents: read
+jobs:
+  resolve:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm install --package-lock-only --ignore-scripts
+      - run: npm ci --ignore-scripts
+      - run: npm run format
+      - name: Report the generated lockfile and formatted sources for review
+        shell: pwsh
+        run: |
+          $paths = @("package-lock.json", "package.json", "biome.json", "tsconfig.json") + @(git ls-files src scripts tests)
+          foreach ($file in $paths) {
+            $text = Get-Content -Raw -Encoding utf8 -LiteralPath $file
+            Write-Output ("REVIEW_FILE " + (ConvertTo-Json -Compress -InputObject @($file,$text)))
+          }
+      - run: npm run verify
+      - run: npm run demo

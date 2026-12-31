@@ -1,0 +1,29 @@
+name: Retire merged feature branch
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  retire:
+    if: github.event.pull_request.merged && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.event.pull_request.head.ref, 'feature/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Remove only the unchanged merged branch
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_BRANCH: ${{ github.event.pull_request.head.ref }}
+          EXPECTED: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$HEAD_BRANCH" =~ ^feature/[a-z0-9-]+$ ]]
+          [[ "$EXPECTED" =~ ^[0-9a-f]{40}$ ]]
+          base="repos/$GITHUB_REPOSITORY"
+          status=$(gh api "$base/compare/$EXPECTED...main" --jq .status)
+          [[ "$status" == ahead || "$status" == identical ]]
+          current=$(gh api "$base/git/ref/heads/$HEAD_BRANCH" --jq .object.sha)
+          [[ "$current" == "$EXPECTED" ]]
+          gh api --method DELETE "$base/git/refs/heads/$HEAD_BRANCH"

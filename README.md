@@ -6,14 +6,14 @@ A Windows-first, open-source desktop assistant in development. The first milesto
 
 ## Development
 
-The bootstrap branch is in progress. Use Node 24 with npm. The keyless command-line demo needs no dependencies.
+Use Node 24 with npm. The keyless command-line demo needs no dependencies.
 
 ```powershell
 node scripts/demo.mjs
 node --test tests/mock.test.mjs tests/integration.test.mjs
 ```
 
-Once the lockfile is present, use the following commands for a clean checkout.
+Use the following commands for a clean checkout.
 
 ```powershell
 npm ci --ignore-scripts
