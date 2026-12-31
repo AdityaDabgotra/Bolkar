@@ -22,3 +22,5 @@ Commands included npm ci --ignore-scripts, npm run verify, npm run demo and gitl
 ## B01 in progress
 
 See the [model contract design](docs/design/B01-model-contract.md). Add the typed interface, bounded collector and scripted provider. Verify all checks before merging. Preserve the existing mock task tests.
+
+The [formatted preview](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52959881072) passed 9 unit and 3 integration tests, strict type checks, production build, static analysis and npm audit. The committed source initially failed formatting in model.ts. Applied Biome's line wraps. See [B01 review](docs/security/B01.md). Require green checks on the corrected head and main before starting B02.

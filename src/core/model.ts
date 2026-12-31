@@ -79,7 +79,11 @@ function parseProposal(raw: string, targets: ReadonlySet<string>): Proposal {
   return { action: "highlight", target: value.target };
 }
 
-export async function collect(model: Model, request: Request, signal: AbortSignal): Promise<Result> {
+export async function collect(
+  model: Model,
+  request: Request,
+  signal: AbortSignal,
+): Promise<Result> {
   signal.throwIfAborted();
   const mode = request.mode;
   const targets = new Set(request.targets);
@@ -116,7 +120,9 @@ export async function collect(model: Model, request: Request, signal: AbortSigna
           break;
         }
         case "error":
-          requireValid(["unsupported", "invalid", "limit", "provider", "timeout"].includes(event.code));
+          requireValid(
+            ["unsupported", "invalid", "limit", "provider", "timeout"].includes(event.code),
+          );
           throw new ModelError(event.code);
         case "finish":
           requireValid(event.reason === "stop");
