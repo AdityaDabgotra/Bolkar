@@ -43,13 +43,28 @@ test("two streamed proposals are authorized, acted on and verified in order", as
       return !busy && after.revision === before.revision + 1;
     },
   };
-  const limits = { steps: 2, milliseconds: 5000, tokens: 20, cost: 0, reserve: { tokens: 10, cost: 0 } };
+  const limits = {
+    steps: 2,
+    milliseconds: 5000,
+    tokens: 20,
+    cost: 0,
+    reserve: { tokens: 10, cost: 0 },
+  };
   const result = await runTask(ports, limits, new AbortController().signal);
   assert.equal(result.reason, "complete");
   assert.equal(result.verified, 2);
   assert.deepEqual(result.spent, { tokens: 20, cost: 0 });
   assert.deepEqual(log, [
-    "observe", "plan", "authorize", "target-0", "observe", "verify",
-    "plan", "authorize", "target-1", "observe", "verify",
+    "observe",
+    "plan",
+    "authorize",
+    "target-0",
+    "observe",
+    "verify",
+    "plan",
+    "authorize",
+    "target-1",
+    "observe",
+    "verify",
   ]);
 });

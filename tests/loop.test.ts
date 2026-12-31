@@ -37,7 +37,11 @@ function fixture() {
 }
 
 test("limits independently prevent the second request", async () => {
-  for (const [name, value] of [["tokens", 15], ["steps", 1], ["cost", 3]] as const) {
+  for (const [name, value] of [
+    ["tokens", 15],
+    ["steps", 1],
+    ["cost", 3],
+  ] as const) {
     const { ports, calls, actions } = fixture();
     const result = await runTask(ports, { ...limits, [name]: value }, signal);
     assert.equal(result.reason, name);

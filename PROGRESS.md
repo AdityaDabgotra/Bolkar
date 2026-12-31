@@ -36,3 +36,5 @@ See the [desktop panel design](docs/design/B02-panel.md). Verify the simulation 
 ## B03 in progress
 
 See the [design note](docs/design/B03-task-loop.md). Complete and verify this feature on Windows before merge.
+
+[Preview run](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52961828291) passed 18 unit and 4 integration tests, Electron smoke, type checks, lint, build, static checks and npm audit. Reviewed and applied Biome formatting to three new files. See the [loop security review](docs/security/B03.md). Require the full checks on the final revision before merging.

@@ -9,7 +9,12 @@ export type Ports = {
   plan(view: Observation, ceiling: Meter, signal: AbortSignal): Promise<Plan>;
   authorize(view: Observation, proposal: Proposal, signal: AbortSignal): Promise<boolean>;
   act(view: Observation, proposal: Proposal, signal: AbortSignal): Promise<void>;
-  verify(before: Observation, after: Observation, proposal: Proposal, signal: AbortSignal): Promise<boolean>;
+  verify(
+    before: Observation,
+    after: Observation,
+    proposal: Proposal,
+    signal: AbortSignal,
+  ): Promise<boolean>;
 };
 
 type Reason =
@@ -51,9 +56,14 @@ export async function runTask(
   const spent = { tokens: 0, cost: 0 };
   const report = (reason: Reason): Report => ({ reason, attempts, verified, spent: { ...spent } });
   if (
-    !valid(limits) || !valid(reserve) || !reserve.tokens || !natural(steps) ||
-    !natural(milliseconds) || milliseconds > 2147483647
-  ) return report("invalid");
+    !valid(limits) ||
+    !valid(reserve) ||
+    !reserve.tokens ||
+    !natural(steps) ||
+    !natural(milliseconds) ||
+    milliseconds > 2147483647
+  )
+    return report("invalid");
 
   const deadline = now() + milliseconds;
   const timeout = new AbortController();
@@ -70,10 +80,13 @@ export async function runTask(
     const interrupt = () => cancelled.reject(signal.reason);
     signal.addEventListener("abort", interrupt, { once: true });
     try {
-      const result = await Promise.race([cancelled.promise, Promise.resolve().then(() => {
-        check();
-        return call();
-      })]);
+      const result = await Promise.race([
+        cancelled.promise,
+        Promise.resolve().then(() => {
+          check();
+          return call();
+        }),
+      ]);
       check();
       return result;
     } finally {
