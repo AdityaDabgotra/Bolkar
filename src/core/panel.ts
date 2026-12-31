@@ -31,7 +31,12 @@ export function transition(state: PanelState, command: Command): PanelState {
   const active = state.phase === "Running" || state.phase === "Paused";
   const next = state.generation + 1;
   function status(phase: Phase): PanelState {
-    return { ...state, generation: next, phase, events: [...state.events, { id: state.events.length, message: phase }] };
+    return {
+      ...state,
+      generation: next,
+      phase,
+      events: [...state.events, { id: state.events.length, message: phase }],
+    };
   }
   switch (command.type) {
     case "mode":
@@ -52,7 +57,12 @@ export function transition(state: PanelState, command: Command): PanelState {
     case "resume":
       return state.phase === "Paused" ? status("Running") : state;
     case "tick": {
-      if (state.phase !== "Running" || state.generation !== command.generation || command.step !== state.step) return state;
+      if (
+        state.phase !== "Running" ||
+        state.generation !== command.generation ||
+        command.step !== state.step
+      )
+        return state;
       const steps = [
         "Inspected the sample window",
         state.mode === "GUIDE" ? "Highlighted Search" : "Simulated a click on Search",

@@ -37,7 +37,10 @@ test("only simulation events are logged and modes stay fixed during a task", () 
     const complete = tick(tick(tick(started)));
     assert.equal(complete.phase, "Complete");
     assert.equal(tick(complete), complete);
-    assert.deepEqual(complete.events.map((entry) => entry.id), [0, 1, 2, 3]);
+    assert.deepEqual(
+      complete.events.map((entry) => entry.id),
+      [0, 1, 2, 3],
+    );
     assert.equal(JSON.stringify(complete).includes("<private>"), false);
   }
   for (const input of ["  ", "x".repeat(501)]) {

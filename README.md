@@ -1,6 +1,6 @@
 # Bolkar
 
-A Windows-first, open-source desktop assistant in development. The first milestone is an offline Electron and React demo that locates a search field in a sample window. It cannot see or control your desktop.
+A Windows-first, open-source desktop assistant in development. The Electron and React panel can run an offline search simulation in a sample window. It cannot see or control your desktop.
 
 [Plan and acceptance criteria](Bolkar-Plan.md) · [Progress](PROGRESS.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
 
@@ -21,7 +21,13 @@ npm run verify
 npm start
 ```
 
-The first desktop launch may download the Electron runtime. Select **Run demo** to see the sample search field outlined and three task events. No AI credentials are needed. The installer, voice, screen observation, cloud connections and real actions are future milestones.
+The first desktop launch may download the Electron runtime. Type a task and press Enter or select **Run**. The current fixture always locates Search regardless of the text. GUIDE highlights the field and ACT simulates a click. Both stay within the sample window.
+
+**Ctrl+Alt+Space** toggles the panel. Use `npm start -- --panel-key=K` to select Ctrl+Alt+K for that launch. Supported keys are Space and single capital letters A through Z. If registration fails the panel remains open and reports the conflict.
+
+Use Tab and Shift+Tab to move between controls, arrow keys to choose a mode and Space to pause, resume or stop. Editing a running task pauses the simulation. Rerunning it starts a fresh log. Run `npm run build` then `npm run test:desktop` to exercise the Electron smoke test on an interactive Windows session.
+
+No AI credentials are needed. The installer, voice, screen observation, cloud connections and real actions are future milestones.
 
 Run `gitleaks git --redact --no-banner .` separately for the history scan. The verification script runs formatting checks, lint, strict TypeScript checks, unit and integration tests, the production build, desktop source checks and the dependency audit.
 

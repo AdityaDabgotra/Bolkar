@@ -13,7 +13,9 @@ async function start() {
   isolated.setPermissionCheckHandler(() => false);
   isolated.setPermissionRequestHandler((_contents, _permission, respond) => respond(false));
   const urls = new Set(
-    ["index.html", "panel.js", "panel.css"].map((asset) => pathToFileURL(join(__dirname, asset)).href),
+    ["index.html", "panel.js", "panel.css"].map(
+      (asset) => pathToFileURL(join(__dirname, asset)).href,
+    ),
   );
   isolated.webRequest.onBeforeRequest((request, respond) => {
     const url = new URL(request.url);
