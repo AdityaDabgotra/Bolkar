@@ -6,7 +6,7 @@ A Windows-first, open-source desktop assistant in development. The Electron and 
 
 ## Development
 
-Use Node 24 with npm. The keyless command-line demo needs no dependencies.
+Use Windows 11 x64, Node 24 with npm and the .NET 10 SDK. The .NET runtime is required for the development helper. The keyless command-line demo needs no dependencies.
 
 ```powershell
 node scripts/demo.mjs
@@ -20,6 +20,8 @@ npm ci --ignore-scripts
 npm run verify
 npm start
 ```
+
+**Emergency stop** — Ctrl+Alt+Shift+Esc stops the helper and closes the demo. Restart explicitly to rearm. If the key combination is already registered, startup fails closed. Keep the panel shortcut separate from this emergency shortcut. The helper expires its lease if Electron’s main thread stops sending heartbeats for 750 ms. A frozen Electron window may not disappear until its event loop resumes.
 
 The first desktop launch may download the Electron runtime. Type a task and press Enter or select **Run**. The current fixture always locates Search regardless of the text. GUIDE highlights the field and ACT simulates a click. Both stay within the sample window.
 
@@ -44,3 +46,7 @@ For tool and JSON requests the current schema accepts only a highlight proposal 
 ## Task loop
 
 [runTask](src/core/loop.ts) takes trusted observation, planning, authorization, action and verification callbacks. It reserves per-call ceilings before planning and reports a terminal reason, attempted plans, verified actions and retained charges. Costs are integer millionths of the configured currency. The [integration fixture](tests/loop.integration.ts) demonstrates two simulated steps with zero API cost. The panel runs this controller against a synthetic window. The first edit cancels the old plan and blocks Resume until you submit the replacement. Pausing without editing preserves the original deadline and remaining allowance. Resume observes the sample again. Stop discards the session.
+
+## Windows helper
+
+The Windows-only [watchdog](platform/windows/stop.ts) launches a fixed [native executable](native/Stop/Program.cs) with inherited pipes. Run `dotnet run --project native/Stop.Tests -c Release` with the app closed to check hotkey registration, conflicts, lease expiry and simulated input release. The Windows jobs also run a separate Electron process with its main event loop deliberately stalled. No capture, live model or desktop input is enabled yet.

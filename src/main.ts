@@ -1,6 +1,7 @@
 import { app, BrowserWindow, globalShortcut, session } from "electron";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { startWatchdog } from "../platform/windows/stop.ts";
 import { shortcut } from "./core/panel.ts";
 
 app.enableSandbox();
@@ -9,6 +10,9 @@ app.on("will-quit", () => globalShortcut.unregisterAll());
 
 async function start() {
   await app.whenReady();
+  if (process.platform !== "win32") throw new Error("Windows required");
+  const close = await startWatchdog(() => app.exit(23));
+  app.once("before-quit", close);
   const isolated = session.fromPartition("bolkar-demo");
   isolated.setPermissionCheckHandler(() => false);
   isolated.setPermissionRequestHandler((_contents, _permission, respond) => respond(false));
@@ -60,6 +64,8 @@ async function start() {
 }
 
 start().catch(() => {
-  console.error("Bolkar could not load the local demo. Check the panel key and installation.");
+  console.error(
+    "Bolkar could not load the local demo. Check the emergency shortcut, panel key and installation.",
+  );
   app.exit(1);
 });

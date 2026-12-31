@@ -59,3 +59,9 @@ for (const directive of ["default-src 'none'", "connect-src 'none'", "object-src
   assert.ok(html.includes(directive), directive);
 }
 console.log("Desktop source boundary checks passed");
+
+const helper = await readFile("platform/windows/stop.ts", "utf8");
+assert.equal(helper.match(/\bspawn\(/g)?.length, 1);
+assert.ok(helper.includes('spawn(join(__dirname, "native", "Stop.exe"), [], {'));
+assert.ok(helper.includes("shell: false"));
+assert.doesNotMatch(helper, /\b(exec|execSync|execFile|eval|fork|spawnSync)\s*\(/);

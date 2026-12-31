@@ -17,13 +17,27 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
+      - name: Compile and audit the Windows stop gate
+        shell: pwsh
+        env:
+          DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+        run: |
+          dotnet build native/Stop.Tests -c Release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet format native/Stop.Tests/Stop.Tests.csproj whitespace --verify-no-changes --no-restore
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet format native/Stop/Stop.csproj whitespace --verify-no-changes --no-restore
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet list native/Stop.Tests package --vulnerable --include-transitive
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet run --project native/Stop.Tests -c Release --no-build
       - run: npm ci --ignore-scripts
       - name: Show any required formatting before running the full PR suite
         shell: pwsh
         run: |
           npm run format
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          foreach ($file in (git diff --name-only -- src tests scripts package.json tsconfig.json biome.json)) {
+          foreach ($file in (git diff --name-only -- src platform tests scripts package.json tsconfig.json biome.json)) {
             $text = Get-Content -Raw -Encoding utf8 -LiteralPath $file
             Write-Output ("FORMAT_PREVIEW " + (ConvertTo-Json -Compress -InputObject @($file,$text)))
           }
