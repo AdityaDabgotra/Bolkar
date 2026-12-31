@@ -1,0 +1,17 @@
+node_modules/
+dist/
+coverage/
+.cache/
+*.log
+.env
+.env.*
+!.env.example
+*.pem
+*.pfx
+*.key
+*.onnx
+*.gguf
+*.wav
+*.dmp
+*.exe
+*.zip
