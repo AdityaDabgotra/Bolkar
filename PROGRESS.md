@@ -1,13 +1,13 @@
 # Bolkar progress
 
-**31 December 2026 · Approved · B00–B02 complete · B03 in progress**
+**31 December 2026 · Approved · B00–B03 complete · B04 in progress**
 
 Read the [approved plan](Bolkar-Plan.md) and [bootstrap design](docs/design/B00-bootstrap.md) before resuming. The user approved the full plan. Do not ask again between features.
 
 | Milestone | Evidence |
 | --- | --- |
 | Initial setup | Empty public repository verified. MIT license committed as e6012e4. |
-| Active branch | B03 on feature/task-loop based on 7b0db81. B04 through B26 pending. |
+| Active branch | B04 on feature/interrupt based on c5993dd. B05 through B26 pending. |
 | Local workspace | Git initialized. Local shell and browser failed during Windows sandbox startup. Local files may predate this log. Preserve them when reconciling history. |
 | Recovery | The repeated startup failure triggered a stop. The user authorized an alternate route. Work continues through GitHub. |
 | Verification | The mock ran in an isolated JS harness with ordered output, eight rejected inputs and three interruption positions. The [Windows checks](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52958883488) passed npm ci, format, lint, strict types, 3 unit tests, 1 integration test, build, AST checks, Gitleaks and demo. The [upgrade run](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52959011564) produced a clean npm audit. See the [manual review](docs/security/B00.md). |
@@ -33,8 +33,14 @@ See the [desktop panel design](docs/design/B02-panel.md). Verify the simulation 
 
 [PR #3](https://github.com/AdityaDabgotra/Bolkar/pull/3) merged at 7b0db81. [Feature](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52960976373), [PR](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52961150543), [main](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52961406723) and [cleanup](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52961407050) passed on GitHub. Verified remote deletion. No local feature branch existed. Windows ran npm ci --ignore-scripts, npm run verify, npm run demo, npm run test:desktop and Gitleaks. 15 tests and the Electron smoke test passed. No npm audit or Gitleaks findings. Fixed initial panel formatting and one CSS specificity warning. [Panel review](docs/security/B02.md).
 
-## B03 in progress
+## B03 complete
 
 See the [design note](docs/design/B03-task-loop.md). Complete and verify this feature on Windows before merge.
 
 [Preview run](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52961828291) passed 18 unit and 4 integration tests, Electron smoke, type checks, lint, build, static checks and npm audit. Reviewed and applied Biome formatting to three new files. See the [loop security review](docs/security/B03.md). Require the full checks on the final revision before merging.
+
+[PR #4](https://github.com/AdityaDabgotra/Bolkar/pull/4) merged at c5993dd. [Feature](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52961995742), [PR](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52962048687), [main](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52962236326) and [cleanup](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52962236573) passed on GitHub. Verified remote deletion. No local feature branch existed. Windows ran npm ci --ignore-scripts, npm run verify, npm run demo, npm run test:desktop and Gitleaks. 22 tests and the Electron smoke test passed. No npm audit or Gitleaks findings. Applied formatting corrections to loop and test files. [Security review](docs/security/B03.md).
+
+## B04 in progress
+
+See the [design note](docs/design/B04-interrupt.md). Complete and verify this feature on Windows before merge.
