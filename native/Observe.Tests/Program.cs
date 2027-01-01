@@ -13,10 +13,18 @@ internal static class Program
     }
 
     [STAThread]
-    private static int Main()
+    private static int Main(string[] args)
     {
+        if (args is ["--ocr-fixture"])
+        {
+            var json = System.Text.Json.JsonSerializer.Serialize(OcrTests.Run());
+            Console.Write(json);
+            return 0;
+        }
         TestPolicy();
         CaptureTests.Policy();
+        OcrTests.Run();
+        Console.WriteLine("Local OCR fixture passed");
         var app = new Application();
         var button = new Button { Content = "Fixture" };
         var window = new Window

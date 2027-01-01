@@ -4,6 +4,7 @@
     <OutputType>Library</OutputType>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="TesseractOCR" Version="[5.5.12]" />
     <InternalsVisibleTo Include="Observe.Tests" />
   </ItemGroup>
 </Project>

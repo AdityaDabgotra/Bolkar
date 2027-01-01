@@ -25,6 +25,10 @@ jobs:
         run: |
           dotnet build native/Observe.Tests -c Release
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          foreach ($project in @("Observe", "Observe.Tests")) {
+            $lock = Get-Content -Raw -Encoding utf8 -LiteralPath "native/$project/packages.lock.json"
+            Write-Output ("NUGET_LOCK " + (ConvertTo-Json -Compress -InputObject @($project,$lock)))
+          }
           dotnet list native/Observe.Tests package --vulnerable --include-transitive
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           dotnet run --project native/Observe.Tests -c Release --no-build
