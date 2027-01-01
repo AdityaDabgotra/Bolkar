@@ -1,13 +1,13 @@
 # Bolkar progress
 
-**31 December 2026 · Approved · B00–B05 complete · B06 in progress**
+**31 December 2026 · Approved · B00–B06 complete · B07 in progress**
 
 Read the [approved plan](Bolkar-Plan.md) and [bootstrap design](docs/design/B00-bootstrap.md) before resuming. The user approved the full plan. Do not ask again between features.
 
 | Milestone | Evidence |
 | --- | --- |
 | Initial setup | Empty public repository verified. MIT license committed as e6012e4. |
-| Active branch | B06 on feature/safe-uia based on 4630439. B07 through B26 pending. |
+| Active branch | B07 on feature/capture-scope based on 0489128. B08 through B26 pending. |
 | Local workspace | Git initialized. Local shell and browser failed during Windows sandbox startup. Local files may predate this log. Preserve them when reconciling history. |
 | Recovery | The repeated startup failure triggered a stop. The user authorized an alternate route. Work continues through GitHub. |
 | Verification | The mock ran in an isolated JS harness with ordered output, eight rejected inputs and three interruption positions. The [Windows checks](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52958883488) passed npm ci, format, lint, strict types, 3 unit tests, 1 integration test, build, AST checks, Gitleaks and demo. The [upgrade run](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52959011564) produced a clean npm audit. See the [manual review](docs/security/B00.md). |
@@ -57,10 +57,26 @@ See the [design note](docs/design/B05-emergency-stop.md). Complete and verify th
 
 [PR #6](https://github.com/AdityaDabgotra/Bolkar/pull/6) merged at 4630439. [Feature](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52964168847), [PR](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52964207387), [main](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52964528352) and [cleanup](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52964528381) passed on GitHub. Verified remote deletion. No local feature branch existed. Windows ran npm ci --ignore-scripts, npm run verify, npm run demo, npm run test:desktop and Gitleaks. 27 tests and the Electron smoke test passed. No npm audit or Gitleaks findings. Fixed .NET whitespace and startup formatting. Native stop harness passed. [B05 measurements](docs/security/B05.md).
 
-## B06 in progress
+## B06 complete
 
 See the [design note](docs/design/B06-safe-uia.md). Complete and verify this feature on Windows before merge.
 
 The first Windows fixture failed to resolve its button in both [preview](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52965189113) and [full CI](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52965189131) on a82c54a. Synthetic policy cases passed. The reader returned no targets. Batching the approved metadata properties and adding fixture-only diagnostics. Keep the same assertions and safety limits. Stop for assistance if the same failure occurs a third time.
 
 The [batched preview](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52965521663) passed the same real window button, reference stability and password checks without any relaxation. The UIA and stop fixtures, Electron smoke, 27 Node tests, .NET formatting and package review, strict types, lint, build, static checks and npm audit passed. [B06 manual review](docs/security/B06.md). Verify the PR head and main before advancing.
+
+[PR #7](https://github.com/AdityaDabgotra/Bolkar/pull/7) merged at 0489128. [Feature](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52965801242), [PR](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52965840185), [main](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52966194866) and [cleanup](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52966194523) passed on GitHub. Verified remote deletion. No local feature branch existed. Windows ran npm ci --ignore-scripts, npm run verify, npm run demo, npm run test:desktop and Gitleaks. 27 tests and the Electron smoke test passed. No npm audit or Gitleaks findings. Fixed the real UIA fixture by batching metadata requests. [B06 review](docs/security/B06.md).
+
+## B07 capture scope
+
+See the [design note](docs/design/B07-capture-scope.md). Complete and verify this feature on Windows before merge.
+
+### Previous stopping point
+
+The [feature branch](https://github.com/AdityaDabgotra/Bolkar/tree/feature/capture-scope) is based on 0489128. Batches of synthetic policy checks passed on 3ab8539, including the indicator, obstruction, sensitive-field, cancellation and buffer-cleanup cases. [Preview](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52966877494) and [Windows checks](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52966877586) failed the same real fixture button assertion previously observed twice during B06. At least one target was returned. The empty observation diagnostic did not run. The real image capture test and later gates have not run on this branch. No B07 merge. User asked before further diagnosis. Preserve the safety policy and existing assertions.
+
+### 1 January 2027 — resumed
+
+The user requested continued diagnosis and review of Freefall. The Windows fixture previously ran an asynchronous scenario from every ContentRendered event. Replacing content could start a second button test after the original button was removed. Bind the start handler only until the first render, log numeric fixture roles and require the button and final password control to be visible. Retain all original assertions and guardrails.
+
+[Windows preview](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53165184381) on 377aca4 passed the unchanged button assertion, region color, password rejection, 27 Node tests, desktop smoke and native checks. One-shot fixture startup resolved the repeated failure. Added a two-second freshness deadline, null-window guard and moved-target tests. See [capture review](docs/security/B07.md). Verify the final branch and main before proceeding.
