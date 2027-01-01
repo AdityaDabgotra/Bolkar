@@ -17,8 +17,10 @@ internal interface IPixels
 internal delegate void PixelConsumer(ReadOnlySpan<byte> pixels, int width, int height);
 
 internal sealed class Capture(Scope scope, IIndicator indicator, IPixels pixels,
-    Func<bool> authorized, CancellationToken cancellation) : IDisposable
+    Func<bool> authorized, CancellationToken cancellation, TimeProvider? clock = null) : IDisposable
 {
+    private readonly TimeProvider time = clock ?? TimeProvider.System;
+    private static readonly TimeSpan FrameLifetime = TimeSpan.FromSeconds(2);
     private bool released;
 
     private bool Live => !released && !cancellation.IsCancellationRequested && indicator.Visible && authorized();
@@ -54,6 +56,8 @@ internal sealed class Capture(Scope scope, IIndicator indicator, IPixels pixels,
     internal bool Fallback(Target approved, bool needsPixels, PixelConsumer consume)
     {
         if (!needsPixels) return false;
+        var started = time.GetTimestamp();
+        bool Fresh() => time.GetElapsedTime(started) < FrameLifetime;
         byte[]? buffer = null;
         var success = false;
         try
@@ -67,7 +71,8 @@ internal sealed class Capture(Scope scope, IIndicator indicator, IPixels pixels,
             var width = checked((int)bounds.Width);
             var height = checked((int)bounds.Height);
             buffer = new byte[checked(width * height * 4)];
-            if (!Live || !pixels.Copy(bounds, buffer) || !Matches(approved)) return false;
+            if (!Live || !Fresh() || !pixels.Copy(bounds, buffer)) return false;
+            if (!Matches(approved) || !Fresh() || !Live) return false;
             consume(buffer, width, height);
             success = true;
             return true;

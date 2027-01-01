@@ -78,3 +78,5 @@ The [feature branch](https://github.com/AdityaDabgotra/Bolkar/tree/feature/captu
 ### 1 January 2027 — resumed
 
 The user requested continued diagnosis and review of Freefall. The Windows fixture previously ran an asynchronous scenario from every ContentRendered event. Replacing content could start a second button test after the original button was removed. Bind the start handler only until the first render, log numeric fixture roles and require the button and final password control to be visible. Retain all original assertions and guardrails.
+
+[Windows preview](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53165184381) on 377aca4 passed the unchanged button assertion, region color, password rejection, 27 Node tests, desktop smoke and native checks. One-shot fixture startup resolved the repeated failure. Added a two-second freshness deadline, null-window guard and moved-target tests. See [capture review](docs/security/B07.md). Verify the final branch and main before proceeding.

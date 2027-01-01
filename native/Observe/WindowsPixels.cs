@@ -7,7 +7,7 @@ internal sealed class WindowsPixels(nint window) : IPixels
 {
     public bool Unobstructed(Rect region)
     {
-        if (window != GetForegroundWindow() || !ClearAbove(window, region)) return false;
+        if (window == 0 || window != GetForegroundWindow() || !ClearAbove(window, region)) return false;
         var origin = new Point32();
         if (!GetClientRect(window, out var client) || !ClientToScreen(window, ref origin)) return false;
         return new Rect(origin.X, origin.Y, client.Right, client.Bottom).Contains(region);
@@ -29,6 +29,7 @@ internal sealed class WindowsPixels(nint window) : IPixels
 
     public bool Copy(Rect region, byte[] buffer)
     {
+        if (window == 0) return false;
         var width = checked((int)region.Width);
         var height = checked((int)region.Height);
         if (width <= 0 || height <= 0 || checked(width * height * 4) != buffer.Length) return false;

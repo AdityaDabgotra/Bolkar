@@ -54,3 +54,7 @@ The Windows-only [watchdog](platform/windows/stop.ts) launches a fixed [native e
 ## Windows accessibility fixture
 
 Run `dotnet run --project native/Observe.Tests -c Release` on an interactive Windows desktop. The test creates its own foreground window and verifies a button, stable references and rejection of a password field. The [metadata reader](native/Observe/WindowsSource.cs) collects roles and bounds only. The panel remains disconnected until explicit observation consent, indicators and scope checks are available. See [the safety review](docs/security/B06.md).
+
+## Capture safety
+
+The Windows fixture displays an **Observing** badge before requesting its synthetic image. It checks the approved client region, confirms the expected pixel color and releases the indicator. A blocked, obstructed, stale or changed target causes a handoff without a full-screen fallback. The panel still uses the sample task. See the [capture limits and review](docs/security/B07.md).

@@ -7,6 +7,13 @@ using Bolkar.Observe;
 
 internal static class CaptureTests
 {
+    private sealed class Clock : TimeProvider
+    {
+        internal long Ticks;
+        public override long GetTimestamp() => Ticks;
+        public override long TimestampFrequency => 1000;
+    }
+
     private sealed class Fake : ISource, IPixels, IIndicator
     {
         internal bool Protected;
@@ -47,12 +54,13 @@ internal static class CaptureTests
         var invisible = new Fake { Visible = false };
         using var denied = new Capture(new Scope(owner, invisible), invisible, invisible, () => true, default);
         Check(denied.Observe().Length == 0 && invisible.Reads == 0, "no indicator");
-        foreach (var scenario in new[] { "lost", "covered", "protected", "blocked", "changed", "cancel", "during", "ok" })
+        foreach (var scenario in new[] { "lost", "covered", "protected", "blocked", "changed", "cancel", "during", "stale", "moved", "ok" })
         {
             var fake = new Fake();
+            var clock = new Clock();
             var scope = new Scope(owner, fake);
             using var stop = new CancellationTokenSource();
-            using var capture = new Capture(scope, fake, fake, () => fake.Allowed, stop.Token);
+            using var capture = new Capture(scope, fake, fake, () => fake.Allowed, stop.Token, clock);
             var target = capture.Observe().Single();
             var seen = false;
             void Consume(ReadOnlySpan<byte> data, int width, int height) => seen = data.Length == 16;
@@ -64,9 +72,11 @@ internal static class CaptureTests
             if (scenario == "changed") fake.Allowed = false;
             if (scenario == "cancel") stop.Cancel();
             if (scenario == "during") fake.OnCopy = () => fake.Visible = false;
+            if (scenario == "stale") fake.OnCopy = () => clock.Ticks = 2000;
+            if (scenario == "moved") target = target with { Bounds = new Rect(10, 10, 2, 2) };
             var accepted = capture.Fallback(target, true, Consume);
             Check(accepted == (scenario == "ok") && seen == accepted, "consumer guard");
-            Check(fake.Copies == (scenario is "during" or "ok" ? 1 : 0), "capture guard");
+            Check(fake.Copies == (scenario is "during" or "stale" or "ok" ? 1 : 0), "capture guard");
             Check(fake.Last == null || fake.Last.All(value => value == 0), "buffer cleanup");
             capture.Dispose();
             Check(!fake.Visible, "released indicator");
