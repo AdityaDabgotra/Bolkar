@@ -105,3 +105,22 @@ See the [settings review](docs/security/B10.md) for the tested boundaries.
 Set `protocol` to `chat` and supply the API root including any version prefix such as `/v1`. Bolkar appends `/chat/completions`. Set `tools` to false for endpoints that need a JSON-only proposal and `images` to false for text-only models. The adapter expects streamed responses with one choice. It validates each completed proposal against the allowed targets.
 
 Run `npm run test:integration` to exercise [the loopback protocol fixture](tests/chat.integration.ts). It inspects synthetic image input, sends a split Unicode reply and a fragmented function call, rejects malformed proposals, and observes cancellation at the socket. This verifies the adapter independently of the demo panel. See the [protocol review](docs/security/B11.md).
+
+## Choose a local server
+
+Start your server and load a model using its own controls. Run one of the following profile commands, replacing `my-model` with the identifier the server exposes. Each selection replaces only the active public profile. List available presets with `npm run settings -- list`.
+
+| Server | Select profile | Initial API root |
+| --- | --- | --- |
+| [LM Studio](https://lmstudio.ai/docs/developer/openai-compat) | `npm run settings -- local lm-studio my-model` | `http://127.0.0.1:1234/v1` |
+| [llama.cpp server](https://github.com/ggml-org/llama.cpp/tree/master/tools/server) | `npm run settings -- local llama-cpp my-model` | `http://127.0.0.1:8080/v1` |
+| [vLLM](https://docs.vllm.ai/en/latest/serving/openai_compatible_server/) | `npm run settings -- local vllm my-model` | `http://127.0.0.1:8000/v1` |
+
+To edit a profile, rerun the selection command with the new arguments. The following example uses a different port and enables tool calls. Add `--vision` only for a server and model that accept images. Omit both flags for text and JSON proposals.
+
+```powershell
+npm run settings -- local llama-cpp my-model --endpoint=http://127.0.0.1:9090/v1 --tools
+npm run check:local
+```
+
+The optional check sends a fixed readiness prompt, accepts a streamed reply and prints a status message. It never opens the keychain or reads your desktop. It requires a keyless loopback server accepting the chat-completions streaming format. If it fails, check the exact model name, port, API prefix, server logs and streaming support. [Profile test coverage](docs/security/B12.md)

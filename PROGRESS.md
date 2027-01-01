@@ -120,3 +120,5 @@ One [preview run](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53170389
 ## B12 in progress
 
 [Design note](docs/design/B12-local-profiles.md). Complete the recorded acceptance tests and security review before merge.
+
+[Windows checks](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53173091321) passed 26 unit, 15 integration and one freeze test plus Electron smoke, native checks, build, formatting, lint, type check, static checks, Gitleaks and npm and NuGet audits. Three independent loopback fixtures exercised the CLI, keyless readiness, JSON, tool and interruption paths. [Manual review](docs/security/B12.md) records server trust and protocol limits.
