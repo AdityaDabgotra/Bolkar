@@ -10,6 +10,7 @@
     "node": ">=24.12 <25"
   },
   "scripts": {
+    "check:local": "node scripts/check-local.mjs",
     "settings": "node scripts/settings.mjs",
     "demo": "node scripts/demo.mjs",
     "format": "biome format --write src platform scripts tests package.json tsconfig.json biome.json",
