@@ -21,6 +21,8 @@ internal sealed class Scope(WindowIdentity owner, ISource source, Action<string>
     private long generation;
     private int running;
 
+    internal nint Handle => owner.Handle;
+
     internal void SetBlocked(IEnumerable<string> executables)
     {
         var names = new HashSet<string>(executables, StringComparer.OrdinalIgnoreCase);

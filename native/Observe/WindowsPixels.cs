@@ -13,13 +13,13 @@ internal sealed class WindowsPixels(nint window) : IPixels
         return new Rect(origin.X, origin.Y, client.Right, client.Bottom).Contains(region);
     }
 
-    internal static bool ClearAbove(nint handle, Rect region)
+    internal static bool ClearAbove(nint handle, Rect region, nint outline = 0)
     {
         var count = 0;
         for (var other = GetWindow(handle, 3); other != 0; other = GetWindow(other, 3))
         {
             if (++count > 256) return false;
-            if (!IsWindowVisible(other)) continue;
+            if (other == outline || !IsWindowVisible(other)) continue;
             if (!GetWindowRect(other, out var bounds)) return false;
             if (bounds.Left < region.Right && bounds.Top < region.Bottom &&
                 bounds.Right > region.Left && bounds.Bottom > region.Top) return false;
