@@ -20,7 +20,7 @@
     "pretest:integration": "dotnet build native/Vault -c Release && dotnet build native/Vault.Tests -c Release",
     "test:integration": "node --test tests/integration.test.mjs tests/model.integration.ts tests/loop.integration.ts tests/ocr.integration.ts tests/settings.integration.ts",
     "test": "npm run test:unit && npm run test:integration",
-    "build": "dotnet publish native/Stop -c Release --no-self-contained -o dist/native && dotnet publish native/Vault -c Release --no-self-contained -o dist/native && node scripts/build.mjs",
+    "build": "dotnet publish native/Stop -c Release --no-self-contained -o dist/native && dotnet publish native/Vault -c Release --no-self-contained -o dist/vault && node scripts/build.mjs && node scripts/verify-vault.mjs",
     "test:desktop": "electron tests/desktop.cjs --panel-key=K && node --test tests/frozen.test.mjs",
     "start": "npm run build && electron .",
     "security:static": "node scripts/security.mjs",

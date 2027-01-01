@@ -8,7 +8,7 @@ try {
   if (!appData || process.platform !== "win32") throw new Error();
   const dir = join(appData, "Bolkar");
   const path = join(dir, "provider.json");
-  const keys = vault(join(import.meta.dirname, "..", "dist", "native"));
+  const keys = vault(join(import.meta.dirname, "..", "dist", "vault"));
   const [, , command, ...args] = process.argv;
   if (command === "save" && args.length === 1 && args[0]) {
     const data = await loadProfile(args[0]);
