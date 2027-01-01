@@ -1,13 +1,13 @@
 # Bolkar progress
 
-**1 January 2027 · Approved · B00–B08 complete · B09 in progress**
+**1 January 2027 · Approved · B00–B09 complete · B10 in progress**
 
 Read the [approved plan](Bolkar-Plan.md) and [bootstrap design](docs/design/B00-bootstrap.md) before resuming. The user approved the full plan. Do not ask again between features.
 
 | Milestone | Evidence |
 | --- | --- |
 | Initial setup | Empty public repository verified. MIT license committed as e6012e4. |
-| Active branch | B09 on feature/guide-overlay based on 11a6967. |
+| Active branch | B10 on feature/provider-settings based on cf19a11. |
 | Local workspace | Git initialized. Local shell and browser failed during Windows sandbox startup. Local files may predate this log. Preserve them when reconciling history. |
 | Recovery | The repeated startup failure triggered a stop. The user authorized an alternate route. Work continues through GitHub. |
 | Verification | The mock ran in an isolated JS harness with ordered output, eight rejected inputs and three interruption positions. The [Windows checks](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52958883488) passed npm ci, format, lint, strict types, 3 unit tests, 1 integration test, build, AST checks, Gitleaks and demo. The [upgrade run](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52959011564) produced a clean npm audit. See the [manual review](docs/security/B00.md). |
@@ -91,8 +91,18 @@ The user requested continued diagnosis and review of Freefall. The Windows fixtu
 
 [PR #9](https://github.com/AdityaDabgotra/Bolkar/pull/9) merged at 11a6967. [Head](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53166987035), [PR checks](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53167027864), [main](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53167347514) and [cleanup](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53167347918) passed. Remote branch deletion confirmed. No local feature branch. Windows verification includes native tests, package audits, Gitleaks, npm ci --ignore-scripts, npm run verify, npm run demo and npm run test:desktop.
 
-## B09 in progress
+## B09 complete
 
 [Design note](docs/design/B09-guide-overlay.md). Complete the recorded acceptance tests and security review before merge.
 
 [Windows feature run](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53168135068) passed the GUIDE fixture, native checks, 29 Node tests, Electron panel smoke, build, lint, formatting, type checking, Gitleaks and package audits. The [manual review](docs/security/B09.md) distinguishes the live CI desktop from the simulated scale matrix.
+
+[PR #10](https://github.com/AdityaDabgotra/Bolkar/pull/10) merged at cf19a11. [Head](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53168488324), [PR checks](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53168497097), [main](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53168855199) and [cleanup](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53168855206) passed. Remote branch deletion confirmed. No local feature branch. Windows verification includes native tests, package audits, Gitleaks, npm ci --ignore-scripts, npm run verify, npm run demo and npm run test:desktop.
+
+## B10 in progress
+
+[Design note](docs/design/B10-provider-settings.md). Complete the recorded acceptance tests and security review before merge.
+
+[Windows run a1c39da](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53170023268) passed 24 unit, eight integration and one frozen-panel test plus the desktop smoke, native checks, npm and NuGet audits, full-history Gitleaks and static checks. Formatting findings from two pre-PR revisions were corrected. The [manual review](docs/security/B10.md) covers the native vault, service IP exclusions, key lifetime and socket monitoring. No real key or live provider was used. Biome reports a configuration deprecation for recommended rules. Preserve equivalent coverage when migrating.
+
+One [preview run](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53170389529) failed with a generic desktop startup error after the native, build and Node checks passed. The stage was unknown. Separate the vault and stop publish paths, probe the published vault on every build and report only fixed startup stage names. Keep the 5 s helper startup timeout, 750 ms stop lease and full desktop suite unchanged.

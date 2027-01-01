@@ -8,11 +8,14 @@ app.enableSandbox();
 app.on("window-all-closed", () => app.quit());
 app.on("will-quit", () => globalShortcut.unregisterAll());
 
+let stage = "Electron initialization";
 async function start() {
   await app.whenReady();
   if (process.platform !== "win32") throw new Error("Windows required");
+  stage = "emergency shortcut registration";
   const close = await startWatchdog(() => app.exit(23));
   app.once("before-quit", close);
+  stage = "isolated session";
   const isolated = session.fromPartition("bolkar-demo");
   isolated.setPermissionCheckHandler(() => false);
   isolated.setPermissionRequestHandler((_contents, _permission, respond) => respond(false));
@@ -28,6 +31,7 @@ async function start() {
     respond({ cancel: !urls.has(url.href) });
   });
 
+  stage = "panel creation";
   const window = new BrowserWindow({
     width: 490,
     height: 800,
@@ -51,6 +55,7 @@ async function start() {
   window.webContents.on("will-navigate", (event) => event.preventDefault());
   window.webContents.on("will-attach-webview", (event) => event.preventDefault());
   window.once("ready-to-show", () => window.show());
+  stage = "panel shortcut registration";
   const key = shortcut(process.argv);
   const registered = globalShortcut.register(key, () => {
     if (window.isVisible() && !window.isMinimized()) {
@@ -60,12 +65,11 @@ async function start() {
       window.focus();
     }
   });
+  stage = "local resources";
   await window.loadFile(join(__dirname, "index.html"), { query: { key: registered ? key : "" } });
 }
 
 start().catch(() => {
-  console.error(
-    "Bolkar could not load the local demo. Check the emergency shortcut, panel key and installation.",
-  );
+  console.error(`Bolkar startup failed during ${stage}.`);
   app.exit(1);
 });
