@@ -1,10 +1,13 @@
-import { app, BrowserWindow, globalShortcut, session } from "electron";
+import { app, BrowserWindow, globalShortcut, protocol, session } from "electron";
+import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { pathToFileURL } from "node:url";
 import { startWatchdog } from "../platform/windows/stop.ts";
 import { shortcut } from "./core/panel.ts";
 
 app.enableSandbox();
+protocol.registerSchemesAsPrivileged([
+  { scheme: "bolkar", privileges: { standard: true, secure: true } },
+]);
 app.on("window-all-closed", () => app.quit());
 app.on("will-quit", () => globalShortcut.unregisterAll());
 
@@ -19,16 +22,28 @@ async function start() {
   const isolated = session.fromPartition("bolkar-demo");
   isolated.setPermissionCheckHandler(() => false);
   isolated.setPermissionRequestHandler((_contents, _permission, respond) => respond(false));
-  const urls = new Set(
-    ["index.html", "panel.js", "panel.css"].map(
-      (asset) => pathToFileURL(join(__dirname, asset)).href,
-    ),
-  );
+  stage = "read bundled assets";
+  const assets = new Map<string, { data: string; type: string }>();
+  const [html, js, css] = await Promise.all([
+    readFile(join(__dirname, "index.html"), "utf8"),
+    readFile(join(__dirname, "panel.js"), "utf8"),
+    readFile(join(__dirname, "panel.css"), "utf8"),
+  ]);
+  assets.set("bolkar://panel/panel.js", { data: js, type: "text/javascript" });
+  assets.set("bolkar://panel/panel.css", { data: css, type: "text/css" });
+  isolated.protocol.handle("bolkar", (request) => {
+    const asset = assets.get(request.url);
+    if (!asset || request.method !== "GET") return new Response(null, { status: 403 });
+    return new Response(asset.data, {
+      headers: {
+        "Content-Type": `${asset.type}; charset=utf-8`,
+        "X-Content-Type-Options": "nosniff",
+        "Cache-Control": "no-store",
+      },
+    });
+  });
   isolated.webRequest.onBeforeRequest((request, respond) => {
-    const url = new URL(request.url);
-    url.search = "";
-    url.hash = "";
-    respond({ cancel: !urls.has(url.href) });
+    respond({ cancel: request.method !== "GET" || !assets.has(request.url) });
   });
 
   stage = "panel creation";
@@ -65,11 +80,16 @@ async function start() {
       window.focus();
     }
   });
-  stage = "local resources";
-  await window.loadFile(join(__dirname, "index.html"), { query: { key: registered ? key : "" } });
+  const page = new URL("bolkar://panel/index.html");
+  page.searchParams.set("key", registered ? key : "");
+  assets.set(page.href, { data: html, type: "text/html" });
+  stage = "isolated panel navigation";
+  await window.loadURL(page.href);
 }
 
-start().catch(() => {
-  console.error(`Bolkar startup failed during ${stage}.`);
+start().catch((error: unknown) => {
+  const code = error instanceof Error && "errno" in error ? error.errno : undefined;
+  const suffix = typeof code === "number" ? ` (${code})` : "";
+  console.error(`Bolkar startup failed during ${stage}${suffix}.`);
   app.exit(1);
 });

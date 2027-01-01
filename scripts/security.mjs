@@ -79,3 +79,9 @@ for (const file of ["src/panel.tsx", "dist/panel.js"]) {
   assert.doesNotMatch(await readFile(file, "utf8"), /Vault\.exe|credentialScope|x-goog-api-key/);
 }
 console.log("Provider isolation checks passed");
+
+const main = await readFile("src/main.ts", "utf8");
+assert.ok(main.includes('isolated.protocol.handle("bolkar"'));
+assert.ok(main.includes("assets.get(request.url)"));
+assert.ok(main.includes("!assets.has(request.url)"));
+assert.doesNotMatch(main, /bypassCSP|supportFetchAPI|allowServiceWorkers|loadFile\(/);

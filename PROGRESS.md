@@ -122,3 +122,5 @@ One [preview run](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53170389
 [Design note](docs/design/B12-local-profiles.md). Complete the recorded acceptance tests and security review before merge.
 
 [Windows checks](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53173091321) passed 26 unit, 15 integration and one freeze test plus Electron smoke, native checks, build, formatting, lint, type check, static checks, Gitleaks and npm and NuGet audits. Three independent loopback fixtures exercised the CLI, keyless readiness, JSON, tool and interruption paths. [Manual review](docs/security/B12.md) records server trust and protocol limits.
+
+The [preview desktop run](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53173495884) failed at local document loading. Both Windows checks for that revision passed. This is the second intermittent panel startup issue across B10 and B12. The earlier one lacked stage information. Switch from file navigation to a session-only asset map and assert the exact document and resources. Do not relax the smoke or watchdog requirements.

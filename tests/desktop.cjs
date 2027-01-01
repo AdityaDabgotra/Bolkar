@@ -9,6 +9,12 @@ app.once("browser-window-created", (_event, window) => {
       assert.equal(window.isAlwaysOnTop(), true);
       assert.equal(globalShortcut.isRegistered("Ctrl+Alt+K"), true);
       const original = view.getURL();
+      assert.equal(original, "bolkar://panel/index.html?key=Ctrl%2BAlt%2BK");
+      const resources = await view.executeJavaScript(`performance.getEntriesByType("resource").map(
+        entry => entry.name
+      )`);
+      assert.ok(resources.includes("bolkar://panel/panel.js"));
+      assert.ok(resources.includes("bolkar://panel/panel.css"));
       const result = await view.executeJavaScript(`(async () => {
         const wait = () => new Promise(resolve => setTimeout(resolve, 100));
         await wait();
