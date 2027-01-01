@@ -19,7 +19,9 @@ function check(value: unknown): asserts value {
 
 export function endpoint(raw: string, local: boolean) {
   check(typeof raw === "string" && raw.length <= 768 && typeof local === "boolean");
-  check(/^https?:\/\/(?:[a-z0-9.-]+|\[::1\])(?::[1-9]\d{0,4})?(?:\/[A-Za-z0-9_.~-]+)*\/?$/.test(raw));
+  check(
+    /^https?:\/\/(?:[a-z0-9.-]+|\[::1\])(?::[1-9]\d{0,4})?(?:\/[A-Za-z0-9_.~-]+)*\/?$/.test(raw),
+  );
   check(!/\/\.{1,2}(?:\/|$)/.test(raw));
   const parsed = URL.parse(raw);
   check(parsed);
@@ -53,10 +55,14 @@ export function profile(data: unknown): Profile {
     "inputPerMillion",
     "outputPerMillion",
   ];
-  check(Object.keys(data).length === fields.length && fields.every((key) => Object.hasOwn(data, key)));
+  check(
+    Object.keys(data).length === fields.length && fields.every((key) => Object.hasOwn(data, key)),
+  );
   const value = data as Profile;
   check(protocols.includes(value.protocol));
-  check(typeof value.model === "string" && /^[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,255}$/.test(value.model));
+  check(
+    typeof value.model === "string" && /^[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,255}$/.test(value.model),
+  );
   check(!value.model.includes("..") && !value.model.includes("//"));
   check(typeof value.tools === "boolean" && typeof value.images === "boolean");
   rate(value.inputPerMillion);
@@ -75,12 +81,12 @@ export function profile(data: unknown): Profile {
 
 export function credentialScope(data: Profile): string {
   const item = profile(data);
-  return item.protocol + "/" + item.endpoint;
+  return `${item.protocol}/${item.endpoint}`;
 }
 
 export async function saveProfile(path: string, data: unknown) {
   const value = profile(data);
-  const temp = path + "." + randomUUID();
+  const temp = `${path}.${randomUUID()}`;
   await writeFile(temp, JSON.stringify(value), { flag: "wx", mode: 0o600 });
   await rename(temp, path);
 }

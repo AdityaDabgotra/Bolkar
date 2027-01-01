@@ -14,7 +14,7 @@ const sample = {
   outputPerMillion: 0,
 };
 
-test("profile strips no unknown fields silently and binds an exact credential scope", () => {
+test("profiles reject unknown fields and bind exact credential scopes", () => {
   const item = profile(sample);
   assert.equal(item.endpoint, "http://127.0.0.1:9000/v1");
   assert.ok(Object.isFrozen(item));

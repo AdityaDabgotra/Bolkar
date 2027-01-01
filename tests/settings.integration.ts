@@ -24,12 +24,12 @@ const configuration = {
 };
 
 test("Windows credential lifecycle uses a disposable fixture namespace and bounded pipes", async () => {
-  const scope = "test/" + randomUUID();
+  const scope = `test/${randomUUID()}`;
   const native = join("native", "Vault", "bin", "Release", "net10.0-windows");
   const fixture = join("native", "Vault.Tests", "bin", "Release", "net10.0-windows");
   function execute(op: string, expected: number, key?: Buffer, target = scope, testBinary = false) {
     const binary = testBinary ? join(fixture, "Vault.Tests.exe") : join(native, "Vault.exe");
-    const input = Buffer.concat([Buffer.from(op + target + "\n"), key ?? Buffer.alloc(0)]);
+    const input = Buffer.concat([Buffer.from(`${op}${target}\n`), key ?? Buffer.alloc(0)]);
     const result = spawnSync(binary, [], { input, timeout: 10000, shell: false, maxBuffer: 4096 });
     input.fill(0);
     assert.equal(result.status, expected, op);
@@ -44,7 +44,7 @@ test("Windows credential lifecycle uses a disposable fixture namespace and bound
     execute("T", 1, first);
     execute("T", 0, first, scope, true);
     assert.ok(execute("R", 0).equals(first));
-    execute("R", 3, undefined, scope + "/other-origin");
+    execute("R", 3, undefined, `${scope}/other-origin`);
     execute("T", 0, second, scope, true);
     assert.ok(execute("R", 0).equals(second));
   } finally {
@@ -53,7 +53,7 @@ test("Windows credential lifecycle uses a disposable fixture namespace and bound
     execute("D", 0);
   }
   execute("R", 3);
-  const item = profile({ ...configuration, endpoint: "http://localhost:9000/" + randomUUID() });
+  const item = profile({ ...configuration, endpoint: `http://localhost:9000/${randomUUID()}` });
   assert.equal(await vault(native).read(item), undefined);
 });
 
@@ -69,7 +69,7 @@ test("profile round-trip and socket monitoring show only loopback, including on 
   };
   let authorized = 0;
   const server = createServer((request, response) => {
-    if (request.headers.authorization === "Bearer " + canary) authorized++;
+    if (request.headers.authorization === `Bearer ${canary}`) authorized++;
     if (request.url === "/v1/redirect") {
       response.writeHead(307, { location: "https://example.invalid/" });
     }
@@ -81,7 +81,8 @@ test("profile round-trip and socket monitoring show only loopback, including on 
   try {
     const address = server.address();
     assert.ok(address && typeof address !== "string");
-    const item = profile({ ...configuration, endpoint: "http://localhost:" + address.port + "/v1" });
+    const endpoint = `http://localhost:${address.port}/v1`;
+    const item = profile({ ...configuration, endpoint });
     await saveProfile(path, item);
     const saved = await loadProfile(path);
     assert.deepEqual(saved, item);

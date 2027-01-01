@@ -10,6 +10,7 @@ for (const cidr of [
   "10.0.0.0/8",
   "100.64.0.0/10",
   "127.0.0.0/8",
+  "168.63.129.16/32",
   "169.254.0.0/16",
   "172.16.0.0/12",
   "192.0.0.0/24",
@@ -43,10 +44,11 @@ export async function post(
   signal: AbortSignal,
 ): Promise<IncomingMessage> {
   const item = profile(settings);
-  if (!/^[A-Za-z0-9_/-]+(?::[A-Za-z]+)?(?:\?alt=sse)?$/.test(route) || route.startsWith("/")) denied();
+  if (!/^[A-Za-z0-9_/-]+(?::[A-Za-z]+)?(?:\?alt=sse)?$/.test(route) || route.startsWith("/"))
+    denied();
   if (route.length > 512 || Buffer.byteLength(body) > 8 * 1024 * 1024) denied();
   signal.throwIfAborted();
-  const url = new URL(item.endpoint + "/" + route);
+  const url = new URL(`${item.endpoint}/${route}`);
   const host = url.hostname;
   if (!item.local) {
     const result = await lookup(host, { family: 4 });
@@ -69,7 +71,7 @@ export async function post(
       const key = secret.toString("ascii");
       if (item.protocol === "anthropic") headers["x-api-key"] = key;
       else if (item.protocol === "gemini") headers["x-goog-api-key"] = key;
-      else headers.authorization = "Bearer " + key;
+      else headers.authorization = `Bearer ${key}`;
     }
     return new Promise<IncomingMessage>((resolve, reject) => {
       const send = url.protocol === "https:" ? https : http;

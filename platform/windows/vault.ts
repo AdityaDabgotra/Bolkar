@@ -36,7 +36,7 @@ export function vault(root: string) {
         else if (!used && code === (op === "R" ? 3 : 0)) resolve(undefined);
         else fail();
       });
-      child.stdin.end(op + scope + "\n");
+      child.stdin.end(`${op}${scope}\n`);
     });
   }
 
