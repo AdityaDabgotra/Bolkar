@@ -67,10 +67,14 @@ The [batched preview](https://github.com/AdityaDabgotra/Bolkar/actions/runs/5296
 
 [PR #7](https://github.com/AdityaDabgotra/Bolkar/pull/7) merged at 0489128. [Feature](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52965801242), [PR](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52965840185), [main](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52966194866) and [cleanup](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52966194523) passed on GitHub. Verified remote deletion. No local feature branch existed. Windows ran npm ci --ignore-scripts, npm run verify, npm run demo, npm run test:desktop and Gitleaks. 27 tests and the Electron smoke test passed. No npm audit or Gitleaks findings. Fixed the real UIA fixture by batching metadata requests. [B06 review](docs/security/B06.md).
 
-## B07 pending fixture diagnosis
+## B07 capture scope
 
 See the [design note](docs/design/B07-capture-scope.md). Complete and verify this feature on Windows before merge.
 
-## B07 paused at the repeated failure checkpoint
+### Previous stopping point
 
 The [feature branch](https://github.com/AdityaDabgotra/Bolkar/tree/feature/capture-scope) is based on 0489128. Batches of synthetic policy checks passed on 3ab8539, including the indicator, obstruction, sensitive-field, cancellation and buffer-cleanup cases. [Preview](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52966877494) and [Windows checks](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52966877586) failed the same real fixture button assertion previously observed twice during B06. At least one target was returned. The empty observation diagnostic did not run. The real image capture test and later gates have not run on this branch. No B07 merge. User asked before further diagnosis. Preserve the safety policy and existing assertions.
+
+### 1 January 2027 — resumed
+
+The user requested continued diagnosis and review of Freefall. The Windows fixture previously ran an asynchronous scenario from every ContentRendered event. Replacing content could start a second button test after the original button was removed. Bind the start handler only until the first render, log numeric fixture roles and require the button and final password control to be visible. Retain all original assertions and guardrails.

@@ -29,8 +29,12 @@ internal static class Program
             Height = 200,
             Content = button
         };
-        window.ContentRendered += async (_, _) =>
+        // Replacing Window.Content can raise ContentRendered again. Only the
+        // initial render should start the test, even across asynchronous reads.
+        window.ContentRendered += RunFixture;
+        async void RunFixture(object? sender, EventArgs args)
         {
+            window.ContentRendered -= RunFixture;
             try
             {
                 window.Activate();
@@ -42,7 +46,9 @@ internal static class Program
                 var source = new WindowsSource();
                 Check(source.IsCurrent(owner), "foreground and desktop");
                 var scope = new Scope(owner, source, Console.WriteLine);
+                Check(window.Content == button && button.IsVisible, "initial button ready");
                 var first = await Task.Run(scope.Read);
+                Console.WriteLine($"Initial fixture roles: {string.Join(",", first.Select(item => item.Role))}");
                 if (first.Length == 0)
                 {
                     Console.WriteLine("Empty observation. Reading fixture metadata for diagnosis.");
@@ -61,8 +67,11 @@ internal static class Program
                 var again = await Task.Run(scope.Read);
                 Check(first.SequenceEqual(again), "stable references");
                 await CaptureTests.Real(window, scope, handle);
-                window.Content = new PasswordBox();
+                var password = new PasswordBox();
+                window.Content = password;
                 window.UpdateLayout();
+                await window.Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+                Check(password.IsVisible, "password fixture ready");
                 Check((await Task.Run(scope.Read)).Length == 0, "password rejected");
                 Console.WriteLine("Windows UIA fixture passed");
                 app.Shutdown(0);
@@ -72,7 +81,7 @@ internal static class Program
                 Console.Error.WriteLine(error);
                 app.Shutdown(1);
             }
-        };
+        }
         return app.Run(window);
     }
 
