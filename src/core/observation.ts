@@ -8,8 +8,7 @@ export type Region = {
   height: number;
 };
 type Fallback =
-  | { kind: "context"; part: Extract<Part, { kind: "text" }> }
-  | { kind: "handoff"; message: string };
+  { kind: "context"; part: Extract<Part, { kind: "text" }> } | { kind: "handoff"; message: string };
 
 function record(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);

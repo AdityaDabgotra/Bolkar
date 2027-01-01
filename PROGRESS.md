@@ -86,3 +86,5 @@ The user requested continued diagnosis and review of Freefall. The Windows fixtu
 ## B08 in progress
 
 [Design note](docs/design/B08-local-ocr.md). Complete the recorded acceptance tests and security review before merge.
+
+[Windows preview](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53166680493) passed the native OCR engine and text-only provider integration, 29 Node tests, desktop smoke, builds, strict checking and dependency audits. Reviewed Biome's union formatting correction for observation.ts. [B08 review](docs/security/B08.md) records memory lifetime and model packaging considerations. The app remains in demonstration mode pending live integration.
