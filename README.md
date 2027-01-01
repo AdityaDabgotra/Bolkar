@@ -70,3 +70,32 @@ This milestone tests the worker and the provider bridge on synthetic content. Th
 The Windows accessibility fixture also outlines its own button. The orange border should leave keyboard focus with the button and vanish when the window moves or access is revoked. The test measures native window edges, checks for unexpected input and exercises negative desktop origins and four scale factors. The interactive panel remains a simulation while the worker and permission flow are being connected.
 
 See the [overlay design](docs/design/B09-guide-overlay.md) and [test limits](docs/security/B09.md).
+
+## Provider settings on Windows
+
+Run `npm run build` first. Create a public settings file named `local.json` outside the repository. For example, to configure a local chat-completions server use the following structure. The model string must match the name served on your machine.
+
+```json
+{
+  "protocol": "chat",
+  "endpoint": "http://127.0.0.1:1234/v1",
+  "model": "local-model",
+  "local": true,
+  "images": false,
+  "tools": false,
+  "inputPerMillion": 0,
+  "outputPerMillion": 0
+}
+```
+
+```powershell
+npm run settings -- save C:\path\to\local.json
+```
+
+This writes the active, nonsecret profile to `%APPDATA%\Bolkar\provider.json`. Rates are USD per million tokens. The supported protocol names for settings are `chat`, `ollama`, `anthropic` and `gemini`. Configuring a profile alone does not activate the desktop agent.
+
+Local profiles accept 127.0.0.1, [::1] or localhost. The latter becomes numeric IPv4 loopback. Remote profiles require `local` set to false, an HTTPS DNS hostname and a public IPv4 address. Omit credentials, query strings and fragments. Redirects are rejected. A loopback server can itself use the internet, so verify the inference server's privacy settings separately.
+
+When the selected endpoint requires authentication, run `npm run settings -- key` and enter the API key in the native Windows dialog. Run the same command to rotate it. To remove that endpoint's saved key, explicitly run `npm run settings -- remove-key`. Switching protocol, address, port or base path selects a separate credential. Reselect the old profile to remove its key. Never put a key in a JSON file, terminal argument, task or issue.
+
+See the [settings review](docs/security/B10.md) for the tested boundaries.

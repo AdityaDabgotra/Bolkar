@@ -102,3 +102,5 @@ The user requested continued diagnosis and review of Freefall. The Windows fixtu
 ## B10 in progress
 
 [Design note](docs/design/B10-provider-settings.md). Complete the recorded acceptance tests and security review before merge.
+
+[Windows run a1c39da](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53170023268) passed 24 unit, eight integration and one frozen-panel test plus the desktop smoke, native checks, npm and NuGet audits, full-history Gitleaks and static checks. Formatting findings from two pre-PR revisions were corrected. The [manual review](docs/security/B10.md) covers the native vault, service IP exclusions, key lifetime and socket monitoring. No real key or live provider was used. Biome reports a configuration deprecation for recommended rules. Preserve equivalent coverage when migrating.
