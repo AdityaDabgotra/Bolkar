@@ -53,7 +53,7 @@ export async function* sse(response: IncomingMessage, signal: AbortSignal) {
       if (data.length) yield data.slice(0, -1);
       data = "";
     } else if (line.startsWith("data:")) {
-      data += line.slice(5).replace(/^ /, "") + "\n";
+      data += `${line.slice(5).replace(/^ /, "")}\n`;
       if (data.length > 65536) throw new ModelError("limit");
     } else {
       valid(/^(?:event:|id:|retry:|:)/.test(line));

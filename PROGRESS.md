@@ -112,3 +112,5 @@ One [preview run](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53170389
 ## B11 in progress
 
 [Design note](docs/design/B11-chat-completions.md). Complete the recorded acceptance tests and security review before merge.
+
+[Windows preview](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53171777429) ran 24 unit, 12 integration and one freeze test successfully on a formatted checkout. The branch's initial formatting check flagged chat.integration.ts. Applied the formatter output and updated the stream builder to a template literal. [Security review](docs/security/B11.md) records strict wire compatibility and limits. Protocol fixtures use no live API.

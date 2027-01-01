@@ -99,3 +99,9 @@ Local profiles accept 127.0.0.1, [::1] or localhost. The latter becomes numeric 
 When the selected endpoint requires authentication, run `npm run settings -- key` and enter the API key in the native Windows dialog. Run the same command to rotate it. To remove that endpoint's saved key, explicitly run `npm run settings -- remove-key`. Switching protocol, address, port or base path selects a separate credential. Reselect the old profile to remove its key. Never put a key in a JSON file, terminal argument, task or issue.
 
 See the [settings review](docs/security/B10.md) for the tested boundaries.
+
+## Chat-completions adapter
+
+Set `protocol` to `chat` and supply the API root including any version prefix such as `/v1`. Bolkar appends `/chat/completions`. Set `tools` to false for endpoints that need a JSON-only proposal and `images` to false for text-only models. The adapter expects streamed responses with one choice. It validates each completed proposal against the allowed targets.
+
+Run `npm run test:integration` to exercise [the loopback protocol fixture](tests/chat.integration.ts). It inspects synthetic image input, sends a split Unicode reply and a fragmented function call, rejects malformed proposals, and observes cancellation at the socket. This verifies the adapter independently of the demo panel. See the [protocol review](docs/security/B11.md).

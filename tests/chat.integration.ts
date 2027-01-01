@@ -67,7 +67,10 @@ test("one fragmented tool call and text-only JSON produce the same validated pro
       const tail = { index: 0, function: { arguments: '"target":"search"}' } };
       response.write(choice({ tool_calls: [tail] }, "tool_calls"));
     } else {
-      if (typeof body.messages[1].content === "string" && body.messages[0].content.includes("JSON")) {
+      if (
+        typeof body.messages[1].content === "string" &&
+        body.messages[0].content.includes("JSON")
+      ) {
         modes.push("json");
       }
       response.write(choice({ content: '{"action":"highlight","target":"search"}' }, "stop"));
@@ -126,7 +129,9 @@ test("provider errors, incomplete events and forged calls stay inert", async (t)
   await assert.rejects(propose(model, task, AbortSignal.timeout(5000)), { code: "limit" });
 });
 
-test("abort tears down the pending socket without completing a tool", { timeout: 8000 }, async (t) => {
+test("abort tears down the pending socket without completing a tool", {
+  timeout: 8000,
+}, async (t) => {
   const controller = new AbortController();
   const closed = Promise.withResolvers<void>();
   const fixture = await serve((response) => {
