@@ -4,6 +4,7 @@
     <DisableWinExeOutputInference>true</DisableWinExeOutputInference>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="TesseractOCR.Languages.English" Version="[1.0.0]" />
     <ProjectReference Include="../Observe/Observe.csproj" />
   </ItemGroup>
 </Project>

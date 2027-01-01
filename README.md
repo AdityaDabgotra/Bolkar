@@ -6,17 +6,17 @@ A Windows-first, open-source desktop assistant in development. The Electron and 
 
 ## Development
 
-Use Windows 11 x64, Node 24 with npm and the .NET 10 SDK. The .NET runtime is required for the development helper. The keyless command-line demo needs no dependencies.
+Use Windows 11 x64, Node 24 with npm and the .NET 10 SDK. The .NET runtime is required for the development helper. The keyless command-line demo needs only Node. The first integration test run restores the Windows OCR libraries and English model through NuGet.
 
 ```powershell
 node scripts/demo.mjs
-npm test
 ```
 
 Use the following commands for a clean checkout.
 
 ```powershell
 npm ci --ignore-scripts
+dotnet restore native/Observe.Tests --locked-mode
 npm run verify
 npm start
 ```
@@ -58,3 +58,9 @@ Run `dotnet run --project native/Observe.Tests -c Release` on an interactive Win
 ## Capture safety
 
 The Windows fixture displays an **Observing** badge before requesting its synthetic image. It checks the approved client region, confirms the expected pixel color and releases the indicator. A blocked, obstructed, stale or changed target causes a handoff without a full-screen fallback. The panel still uses the sample task. See the [capture limits and review](docs/security/B07.md).
+
+## Local text recognition
+
+Run `npm run test:integration` for the full image-to-model fixture. A generated image is read locally with Tesseract. Word boxes use physical desktop coordinates, including negative origins. The text-only adapter strips geometry and passes just the words as untrusted data. Missing English data, a changed target, any word below 85 confidence or an out-of-region box returns a handoff. The confidence threshold is a project setting, not a probability.
+
+This milestone tests the worker and the provider bridge on synthetic content. The panel still has no permission to read third-party windows. [OCR review](docs/security/B08.md)
