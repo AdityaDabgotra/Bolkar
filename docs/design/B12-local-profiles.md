@@ -1,0 +1,7 @@
+# B12 | Local server profiles
+
+**Acceptance** — Select and edit LM Studio, llama.cpp server and vLLM profiles. Stream a reply and cancel a pending request for each server. Test tool-capable profiles and validated JSON when tools are disabled. No remote account, key or network discovery is required.
+
+**Design** — Provide named templates through the existing settings CLI. The caller supplies the model name and can override the local root URL and explicitly opt into vision or function calling. Start with text and JSON. Reuse the chat-completions adapter and strict local profile parser. Persist the active profile in the same public store. Do not probe servers or download models on selection.
+
+**Tests** — Exercise all three presets through a real CLI child with an isolated settings directory and three independent disposable HTTP fixtures. Reject unknown names, malformed options and off-loopback overrides. Verify fragmented responses, both planning paths and server-side closure during cancellation. Roll back with a reviewed revert. Existing public profiles remain usable.

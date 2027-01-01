@@ -1,13 +1,13 @@
 # Bolkar progress
 
-**1 January 2027 · Approved · B00–B10 complete · B11 in progress**
+**1 January 2027 · Approved · B00–B11 complete · B12 in progress**
 
 Read the [approved plan](Bolkar-Plan.md) and [bootstrap design](docs/design/B00-bootstrap.md) before resuming. The user approved the full plan. Do not ask again between features.
 
 | Milestone | Evidence |
 | --- | --- |
 | Initial setup | Empty public repository verified. MIT license committed as e6012e4. |
-| Active branch | B11 on feature/chat-completions based on a2c32dd. |
+| Active branch | B12 on feature/local-profiles based on 89fce8c. |
 | Local workspace | Git initialized. Local shell and browser failed during Windows sandbox startup. Local files may predate this log. Preserve them when reconciling history. |
 | Recovery | The repeated startup failure triggered a stop. The user authorized an alternate route. Work continues through GitHub. |
 | Verification | The mock ran in an isolated JS harness with ordered output, eight rejected inputs and three interruption positions. The [Windows checks](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52958883488) passed npm ci, format, lint, strict types, 3 unit tests, 1 integration test, build, AST checks, Gitleaks and demo. The [upgrade run](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52959011564) produced a clean npm audit. See the [manual review](docs/security/B00.md). |
@@ -109,8 +109,14 @@ One [preview run](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53170389
 
 [PR #11](https://github.com/AdityaDabgotra/Bolkar/pull/11) merged at a2c32dd. [Head](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53170729265), [PR checks](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53170733388), [main](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53171136507) and [cleanup](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53171136048) passed. Remote branch deletion confirmed. No local feature branch. Windows verification includes native tests, package audits, Gitleaks, npm ci --ignore-scripts, npm run verify, npm run demo and npm run test:desktop.
 
-## B11 in progress
+## B11 complete
 
 [Design note](docs/design/B11-chat-completions.md). Complete the recorded acceptance tests and security review before merge.
 
 [Windows preview](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53171777429) ran 24 unit, 12 integration and one freeze test successfully on a formatted checkout. The branch's initial formatting check flagged chat.integration.ts. Applied the formatter output and updated the stream builder to a template literal. [Security review](docs/security/B11.md) records strict wire compatibility and limits. Protocol fixtures use no live API.
+
+[PR #12](https://github.com/AdityaDabgotra/Bolkar/pull/12) merged at 89fce8c. [Head](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53172127778), [PR checks](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53172136581), [main](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53172527604) and [cleanup](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53172527693) passed. Remote branch deletion confirmed. No local feature branch. Windows verification includes native tests, package audits, Gitleaks, npm ci --ignore-scripts, npm run verify, npm run demo and npm run test:desktop.
+
+## B12 in progress
+
+[Design note](docs/design/B12-local-profiles.md). Complete the recorded acceptance tests and security review before merge.
