@@ -1,13 +1,13 @@
 # Bolkar progress
 
-**31 December 2026 · Approved · B00–B06 complete · B07 in progress**
+**1 January 2027 · Approved · B00–B07 complete · B08 in progress**
 
 Read the [approved plan](Bolkar-Plan.md) and [bootstrap design](docs/design/B00-bootstrap.md) before resuming. The user approved the full plan. Do not ask again between features.
 
 | Milestone | Evidence |
 | --- | --- |
 | Initial setup | Empty public repository verified. MIT license committed as e6012e4. |
-| Active branch | B07 on feature/capture-scope based on 0489128. B08 through B26 pending. |
+| Active branch | B08 on feature/local-ocr based on f63eae7. |
 | Local workspace | Git initialized. Local shell and browser failed during Windows sandbox startup. Local files may predate this log. Preserve them when reconciling history. |
 | Recovery | The repeated startup failure triggered a stop. The user authorized an alternate route. Work continues through GitHub. |
 | Verification | The mock ran in an isolated JS harness with ordered output, eight rejected inputs and three interruption positions. The [Windows checks](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52958883488) passed npm ci, format, lint, strict types, 3 unit tests, 1 integration test, build, AST checks, Gitleaks and demo. The [upgrade run](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52959011564) produced a clean npm audit. See the [manual review](docs/security/B00.md). |
@@ -67,7 +67,7 @@ The [batched preview](https://github.com/AdityaDabgotra/Bolkar/actions/runs/5296
 
 [PR #7](https://github.com/AdityaDabgotra/Bolkar/pull/7) merged at 0489128. [Feature](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52965801242), [PR](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52965840185), [main](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52966194866) and [cleanup](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52966194523) passed on GitHub. Verified remote deletion. No local feature branch existed. Windows ran npm ci --ignore-scripts, npm run verify, npm run demo, npm run test:desktop and Gitleaks. 27 tests and the Electron smoke test passed. No npm audit or Gitleaks findings. Fixed the real UIA fixture by batching metadata requests. [B06 review](docs/security/B06.md).
 
-## B07 capture scope
+## B07 complete
 
 See the [design note](docs/design/B07-capture-scope.md). Complete and verify this feature on Windows before merge.
 
@@ -80,3 +80,9 @@ The [feature branch](https://github.com/AdityaDabgotra/Bolkar/tree/feature/captu
 The user requested continued diagnosis and review of Freefall. The Windows fixture previously ran an asynchronous scenario from every ContentRendered event. Replacing content could start a second button test after the original button was removed. Bind the start handler only until the first render, log numeric fixture roles and require the button and final password control to be visible. Retain all original assertions and guardrails.
 
 [Windows preview](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53165184381) on 377aca4 passed the unchanged button assertion, region color, password rejection, 27 Node tests, desktop smoke and native checks. One-shot fixture startup resolved the repeated failure. Added a two-second freshness deadline, null-window guard and moved-target tests. See [capture review](docs/security/B07.md). Verify the final branch and main before proceeding.
+
+[PR #8](https://github.com/AdityaDabgotra/Bolkar/pull/8) merged at f63eae7. [Head](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53165444700), [PR checks](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53165449944), [main](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53165866277) and [cleanup](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53165866404) passed. Remote branch deletion confirmed. No local feature branch. Windows verification includes native tests, package audits, Gitleaks, npm ci --ignore-scripts, npm run verify, npm run demo and npm run test:desktop.
+
+## B08 in progress
+
+[Design note](docs/design/B08-local-ocr.md). Complete the recorded acceptance tests and security review before merge.
