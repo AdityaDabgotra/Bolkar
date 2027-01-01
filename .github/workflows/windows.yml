@@ -43,6 +43,21 @@ jobs:
           dotnet format native/Observe.Tests/Observe.Tests.csproj whitespace --verify-no-changes --no-restore
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           dotnet format native/Observe/Observe.csproj whitespace --verify-no-changes --no-restore
+      - name: Verify Windows credential helper
+        shell: pwsh
+        env:
+          DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+        run: |
+          foreach ($project in 'Vault', 'Vault.Tests') {
+            dotnet restore "native/$project" --locked-mode
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            dotnet build "native/$project" -c Release --no-restore
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            dotnet format "native/$project/$project.csproj" whitespace --verify-no-changes --no-restore
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            dotnet list "native/$project" package --vulnerable --include-transitive
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
       - name: Compile and audit the Windows stop gate
         shell: pwsh
         env:
