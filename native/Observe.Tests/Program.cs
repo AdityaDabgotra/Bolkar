@@ -74,6 +74,8 @@ internal static class Program
                 Check(first.Any(entry => entry.Role == ControlType.Button.Id), "real fixture button");
                 var again = await Task.Run(scope.Read);
                 Check(first.SequenceEqual(again), "stable references");
+                await GuideTests.Real(window, scope, first.Single(entry => entry.Role == ControlType.Button.Id),
+                    owner.Image);
                 await CaptureTests.Real(window, scope, handle);
                 var password = new PasswordBox();
                 window.Content = password;
