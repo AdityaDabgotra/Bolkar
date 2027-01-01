@@ -18,5 +18,5 @@
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true
   },
-  "include": ["src/**/*", "scripts/*.mjs", "tests/*.mjs", "tests/*.ts"]
+  "include": ["src/**/*", "platform/**/*.ts", "scripts/*.mjs", "tests/*.mjs", "tests/*.ts"]
 }

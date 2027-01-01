@@ -65,3 +65,17 @@ assert.equal(helper.match(/\bspawn\(/g)?.length, 1);
 assert.ok(helper.includes('spawn(join(__dirname, "native", "Stop.exe"), [], {'));
 assert.ok(helper.includes("shell: false"));
 assert.doesNotMatch(helper, /\b(exec|execSync|execFile|eval|fork|spawnSync)\s*\(/);
+
+const vault = await readFile("platform/windows/vault.ts", "utf8");
+assert.equal(vault.match(/\bspawn\(/g)?.length, 1);
+assert.ok(vault.includes('spawn(join(root, "Vault.exe"), [], {'));
+assert.ok(vault.includes("shell: false"));
+assert.doesNotMatch(vault, /\b(exec|execSync|execFile|eval|fork|spawnSync|console)\b/);
+for (const module of ["profile", "transport"]) {
+  const code = await readFile(`platform/providers/${module}.ts`, "utf8");
+  assert.doesNotMatch(code, /\b(child_process|eval|console|electron|WebSocket|fetch)\b/);
+}
+for (const file of ["src/panel.tsx", "dist/panel.js"]) {
+  assert.doesNotMatch(await readFile(file, "utf8"), /Vault\.exe|credentialScope|x-goog-api-key/);
+}
+console.log("Provider isolation checks passed");
