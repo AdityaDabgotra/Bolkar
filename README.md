@@ -64,3 +64,9 @@ The Windows fixture displays an **Observing** badge before requesting its synthe
 Run `npm run test:integration` for the full image-to-model fixture. A generated image is read locally with Tesseract. Word boxes use physical desktop coordinates, including negative origins. The text-only adapter strips geometry and passes just the words as untrusted data. Missing English data, a changed target, any word below 85 confidence or an out-of-region box returns a handoff. The confidence threshold is a project setting, not a probability.
 
 This milestone tests the worker and the provider bridge on synthetic content. The panel still has no permission to read third-party windows. [OCR review](docs/security/B08.md)
+
+## GUIDE overlay
+
+The Windows accessibility fixture also outlines its own button. The orange border should leave keyboard focus with the button and vanish when the window moves or access is revoked. The test measures native window edges, checks for unexpected input and exercises negative desktop origins and four scale factors. The interactive panel remains a simulation while the worker and permission flow are being connected.
+
+See the [overlay design](docs/design/B09-guide-overlay.md) and [test limits](docs/security/B09.md).

@@ -94,3 +94,5 @@ The user requested continued diagnosis and review of Freefall. The Windows fixtu
 ## B09 in progress
 
 [Design note](docs/design/B09-guide-overlay.md). Complete the recorded acceptance tests and security review before merge.
+
+[Windows feature run](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53168135068) passed the GUIDE fixture, native checks, 29 Node tests, Electron panel smoke, build, lint, formatting, type checking, Gitleaks and package audits. The [manual review](docs/security/B09.md) distinguishes the live CI desktop from the simulated scale matrix.
