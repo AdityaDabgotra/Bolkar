@@ -44,7 +44,7 @@ function requireValid(condition: unknown, code: Failure = "invalid"): asserts co
 
 const identifier = /^[a-zA-Z0-9_-]{1,96}$/;
 
-function validateRequest(model: Model, request: Request) {
+export function validateRequest(model: Model, request: Request) {
   requireValid(request.model.trim() && request.model.length <= 256);
   requireValid(["tool", "json", "text"].includes(request.mode));
   requireValid(request.mode !== "tool" || model.capabilities.tools, "unsupported");
