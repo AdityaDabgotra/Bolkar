@@ -16,7 +16,10 @@ async function start() {
   await app.whenReady();
   if (process.platform !== "win32") throw new Error("Windows required");
   stage = "emergency shortcut registration";
-  const close = await startWatchdog(() => app.exit(23));
+  const close = await startWatchdog(() => {
+    console.error(`Emergency stop during ${stage}.`);
+    app.exit(23);
+  });
   app.once("before-quit", close);
   stage = "isolated session";
   const isolated = session.fromPartition("bolkar-demo");
@@ -66,6 +69,12 @@ async function start() {
       webviewTag: false,
     },
   });
+  window.webContents.on("did-fail-load", (_event, code, _reason, _url, main) => {
+    if (main) console.error(`Panel load rejected (${code}).`);
+  });
+  window.webContents.on("render-process-gone", (_event, details) => {
+    console.error(`Panel renderer exited (${details.exitCode}).`);
+  });
   window.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
   window.webContents.on("will-navigate", (event) => event.preventDefault());
   window.webContents.on("will-attach-webview", (event) => event.preventDefault());
@@ -85,6 +94,7 @@ async function start() {
   assets.set(page.href, { data: html, type: "text/html" });
   stage = "isolated panel navigation";
   await window.loadURL(page.href);
+  stage = "panel operation";
 }
 
 start().catch((error: unknown) => {

@@ -9,3 +9,7 @@
 ## Desktop startup correction
 
 After a second intermittent startup problem, the diagnostic stage identified the local document load. Use an isolated standard custom scheme for a closed set of preloaded resources. The browser requests exact GET URLs and cannot specify a filesystem path. Keep every navigation, popup, CSP, isolation and freeze assertion. Add assertions for the loaded page and its resources. Fail closed on an unexpected URL.
+
+## Cold launch experiment
+
+Model a synchronous 1.2 second delay at hidden window construction. Require the real panel to load and remain available. The independent freeze test must still terminate a live panel on heartbeat expiry. Diagnose only fixed stage labels and numeric codes. If construction competes with the 750 ms lease, move that work before arming while keeping all navigation, visibility and commands gated on successful watchdog registration.

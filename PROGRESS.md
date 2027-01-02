@@ -1,6 +1,6 @@
 # Bolkar progress
 
-**1 January 2027 · Approved · B00–B11 complete · B12 in progress**
+**2 January 2027 · Approved · B00–B11 complete · B12 in progress**
 
 Read the [approved plan](Bolkar-Plan.md) and [bootstrap design](docs/design/B00-bootstrap.md) before resuming. The user approved the full plan. Do not ask again between features.
 
@@ -126,3 +126,5 @@ One [preview run](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53170389
 The [preview desktop run](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53173495884) failed at local document loading. Both Windows checks for that revision passed. This is the second intermittent panel startup issue across B10 and B12. The earlier one lacked stage information. Switch from file navigation to a session-only asset map and assert the exact document and resources. Do not relax the smoke or watchdog requirements.
 
 The first custom-scheme test reached the document but the Resource Timing entries did not include the script. Verify the same URL assertions from the document script and stylesheet collections. Also require applied CSS and a mounted React input. Keep the original launch and isolation checks.
+
+The third intermittent launch failure occurred in [Windows checks](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53174198225) at 6d5f174 during navigation with code -2. The user authorized resuming on 2 January. The local sandbox still fails at setup. Continue through GitHub Windows CI. Add a deterministic cold-start case alongside the existing real freeze test. No timeout changes or retries.

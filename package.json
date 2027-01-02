@@ -22,7 +22,7 @@
     "test:integration": "node --test tests/integration.test.mjs tests/model.integration.ts tests/loop.integration.ts tests/ocr.integration.ts tests/settings.integration.ts tests/chat.integration.ts tests/local.integration.ts",
     "test": "npm run test:unit && npm run test:integration",
     "build": "dotnet publish native/Stop -c Release --no-self-contained -o dist/native && dotnet publish native/Vault -c Release --no-self-contained -o dist/vault && node scripts/build.mjs && node scripts/verify-vault.mjs",
-    "test:desktop": "electron tests/desktop.cjs --panel-key=K && node --test tests/frozen.test.mjs",
+    "test:desktop": "electron tests/desktop.cjs --panel-key=K && node --test tests/frozen.test.mjs && electron tests/startup.cjs",
     "start": "npm run build && electron .",
     "security:static": "node scripts/security.mjs",
     "verify": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build && npm run security:static && npm audit --audit-level=high"
