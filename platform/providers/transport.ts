@@ -44,8 +44,10 @@ export async function post(
   signal: AbortSignal,
 ): Promise<IncomingMessage> {
   const item = profile(settings);
-  if (!/^[A-Za-z0-9_/-]+(?::[A-Za-z]+)?(?:\?alt=sse)?$/.test(route) || route.startsWith("/"))
-    denied();
+  if (item.protocol === "gemini") {
+    if (!/^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$/.test(item.model)) denied();
+    if (route !== `models/${item.model}:streamGenerateContent?alt=sse`) denied();
+  } else if (!/^[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*$/.test(route)) denied();
   if (route.length > 512 || Buffer.byteLength(body) > 8 * 1024 * 1024) denied();
   signal.throwIfAborted();
   const url = new URL(`${item.endpoint}/${route}`);
