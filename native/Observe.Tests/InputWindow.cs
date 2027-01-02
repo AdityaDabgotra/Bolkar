@@ -19,6 +19,10 @@ internal static class InputWindow
             Stretch = Stretch.Fill,
             Source = BitmapSource.Create(1, 1, 96, 96, PixelFormats.Bgra32, null, new byte[] { 70, 160, 60, 255 }, 4)
         };
+        var editor = new TextBox { Width = 220, Height = 50 };
+        var edits = 0;
+        var secrets = 0;
+        editor.TextChanged += (_, _) => edits++;
         var invoked = 0;
         var clicked = 0;
         button.Click += (_, _) => invoked++;
@@ -56,6 +60,30 @@ internal static class InputWindow
                             case "move":
                                 window.Left += 35;
                                 return "moved";
+                            case "editor":
+                                panel.Children.Add(editor);
+                                window.Show();
+                                window.Activate();
+                                window.UpdateLayout();
+                                editor.Focus();
+                                return "ready";
+                            case "selection":
+                                if (editor.Text != EditTests.Sample) return "different";
+                                if (editor.SelectionLength == editor.Text.Length) return "all";
+                                return editor.CaretIndex == editor.Text.Length ? "end" : "text";
+                            case "blur":
+                                button.Focus();
+                                return button.IsKeyboardFocused ? "blurred" : "failed";
+                            case "changes":
+                                return $"{edits},{secrets}";
+                            case "password":
+                                panel.Children.Remove(editor);
+                                var password = new PasswordBox { Width = 220, Height = 50 };
+                                password.PasswordChanged += (_, _) => secrets++;
+                                panel.Children.Add(password);
+                                window.UpdateLayout();
+                                password.Focus();
+                                return "protected";
                             case "hide":
                                 window.Hide();
                                 return "hidden";

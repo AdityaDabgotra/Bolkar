@@ -117,6 +117,8 @@ internal static class InputTests
             Check(Query("hide") == "hidden", "hide fixture");
             Check(!await dispatcher.ActivateAsync(restored, token), "lost focus");
             Check(Query("count") == "1,1", "no additional effects");
+            await EditTests.Run(scope, dispatcher, controls, task, Query, token);
+            Check(Query("count") == "1,1", "edit isolation");
         }
         finally
         {
