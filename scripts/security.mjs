@@ -71,7 +71,7 @@ assert.equal(vault.match(/\bspawn\(/g)?.length, 1);
 assert.ok(vault.includes('spawn(join(root, "Vault.exe"), [], {'));
 assert.ok(vault.includes("shell: false"));
 assert.doesNotMatch(vault, /\b(exec|execSync|execFile|eval|fork|spawnSync|console)\b/);
-for (const module of ["profile", "transport", "chat", "stream"]) {
+for (const module of ["profile", "transport", "chat", "stream", "local"]) {
   const code = await readFile(`platform/providers/${module}.ts`, "utf8");
   assert.doesNotMatch(code, /\b(child_process|eval|console|electron|WebSocket|fetch)\b/);
 }
@@ -79,3 +79,18 @@ for (const file of ["src/panel.tsx", "dist/panel.js"]) {
   assert.doesNotMatch(await readFile(file, "utf8"), /Vault\.exe|credentialScope|x-goog-api-key/);
 }
 console.log("Provider isolation checks passed");
+
+const main = await readFile("src/main.ts", "utf8");
+assert.ok(main.includes('isolated.protocol.handle("bolkar"'));
+assert.ok(main.includes("assets.get(request.url)"));
+assert.ok(main.includes("!assets.has(request.url)"));
+assert.doesNotMatch(main, /bypassCSP|supportFetchAPI|allowServiceWorkers|loadFile\(/);
+
+const construct = main.indexOf("new BrowserWindow(");
+const arm = main.indexOf("await startWatchdog(");
+assert.ok(construct >= 0 && arm > construct);
+assert.match(main.slice(construct, arm), /show: false/);
+for (const operation of ["window.show(", "globalShortcut.register(", "window.loadURL("]) {
+  assert.ok(main.indexOf(operation) > arm, operation);
+}
+console.log("Startup ordering checks passed");

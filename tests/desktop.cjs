@@ -9,6 +9,21 @@ app.once("browser-window-created", (_event, window) => {
       assert.equal(window.isAlwaysOnTop(), true);
       assert.equal(globalShortcut.isRegistered("Ctrl+Alt+K"), true);
       const original = view.getURL();
+      assert.equal(original, "bolkar://panel/index.html?key=Ctrl%2BAlt%2BK");
+      // Resource Timing can omit non-HTTP schemes. Verify the loaded document,
+      // the stylesheet actually applied to it and the React mount independently.
+      const { resources, applied, mounted } = await view.executeJavaScript(`({
+        resources: [
+          ...Array.from(document.scripts, script => script.src),
+          ...Array.from(document.styleSheets, sheet => sheet.href)
+        ],
+        applied: getComputedStyle(document.body).backgroundColor,
+        mounted: Boolean(document.querySelector("#root #task"))
+      })`);
+      assert.equal(applied, "rgb(17, 35, 34)");
+      assert.equal(mounted, true);
+      assert.ok(resources.includes("bolkar://panel/panel.js"));
+      assert.ok(resources.includes("bolkar://panel/panel.css"));
       const result = await view.executeJavaScript(`(async () => {
         const wait = () => new Promise(resolve => setTimeout(resolve, 100));
         await wait();

@@ -1,13 +1,13 @@
 # Bolkar progress
 
-**1 January 2027 · Approved · B00–B10 complete · B11 in progress**
+**2 January 2027 · Approved · B00–B11 complete · B12 in progress**
 
 Read the [approved plan](Bolkar-Plan.md) and [bootstrap design](docs/design/B00-bootstrap.md) before resuming. The user approved the full plan. Do not ask again between features.
 
 | Milestone | Evidence |
 | --- | --- |
 | Initial setup | Empty public repository verified. MIT license committed as e6012e4. |
-| Active branch | B11 on feature/chat-completions based on a2c32dd. |
+| Active branch | B12 on feature/local-profiles based on 89fce8c. |
 | Local workspace | Git initialized. Local shell and browser failed during Windows sandbox startup. Local files may predate this log. Preserve them when reconciling history. |
 | Recovery | The repeated startup failure triggered a stop. The user authorized an alternate route. Work continues through GitHub. |
 | Verification | The mock ran in an isolated JS harness with ordered output, eight rejected inputs and three interruption positions. The [Windows checks](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52958883488) passed npm ci, format, lint, strict types, 3 unit tests, 1 integration test, build, AST checks, Gitleaks and demo. The [upgrade run](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52959011564) produced a clean npm audit. See the [manual review](docs/security/B00.md). |
@@ -109,8 +109,24 @@ One [preview run](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53170389
 
 [PR #11](https://github.com/AdityaDabgotra/Bolkar/pull/11) merged at a2c32dd. [Head](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53170729265), [PR checks](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53170733388), [main](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53171136507) and [cleanup](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53171136048) passed. Remote branch deletion confirmed. No local feature branch. Windows verification includes native tests, package audits, Gitleaks, npm ci --ignore-scripts, npm run verify, npm run demo and npm run test:desktop.
 
-## B11 in progress
+## B11 complete
 
 [Design note](docs/design/B11-chat-completions.md). Complete the recorded acceptance tests and security review before merge.
 
 [Windows preview](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53171777429) ran 24 unit, 12 integration and one freeze test successfully on a formatted checkout. The branch's initial formatting check flagged chat.integration.ts. Applied the formatter output and updated the stream builder to a template literal. [Security review](docs/security/B11.md) records strict wire compatibility and limits. Protocol fixtures use no live API.
+
+[PR #12](https://github.com/AdityaDabgotra/Bolkar/pull/12) merged at 89fce8c. [Head](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53172127778), [PR checks](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53172136581), [main](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53172527604) and [cleanup](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53172527693) passed. Remote branch deletion confirmed. No local feature branch. Windows verification includes native tests, package audits, Gitleaks, npm ci --ignore-scripts, npm run verify, npm run demo and npm run test:desktop.
+
+## B12 in progress
+
+[Design note](docs/design/B12-local-profiles.md). Complete the recorded acceptance tests and security review before merge.
+
+[Windows checks](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53173091321) passed 26 unit, 15 integration and one freeze test plus Electron smoke, native checks, build, formatting, lint, type check, static checks, Gitleaks and npm and NuGet audits. Three independent loopback fixtures exercised the CLI, keyless readiness, JSON, tool and interruption paths. [Manual review](docs/security/B12.md) records server trust and protocol limits.
+
+The [preview desktop run](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53173495884) failed at local document loading. Both Windows checks for that revision passed. This is the second intermittent panel startup issue across B10 and B12. The earlier one lacked stage information. Switch from file navigation to a session-only asset map and assert the exact document and resources. Do not relax the smoke or watchdog requirements.
+
+The first custom-scheme test reached the document but the Resource Timing entries did not include the script. Verify the same URL assertions from the document script and stylesheet collections. Also require applied CSS and a mounted React input. Keep the original launch and isolation checks.
+
+The third intermittent launch failure occurred in [Windows checks](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53174198225) at 6d5f174 during navigation with code -2. The user authorized resuming on 2 January. The local sandbox still fails at setup. Continue through GitHub Windows CI. Add a deterministic cold-start case alongside the existing real freeze test. No timeout changes or retries.
+
+At 68aa63b the intentional cold-construction delay produced an emergency stop immediately followed by -2 on each runner. Existing smoke and freeze tests passed before this new regression test failed. Move hidden window construction before the heartbeat and require stop registration before navigation, showing the panel or registering its shortcut. The security review links the three jobs for this experiment.
