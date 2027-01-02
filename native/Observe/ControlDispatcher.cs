@@ -37,7 +37,7 @@ internal sealed class ControlDispatcher(Scope scope, StopGate stop, ApprovalGate
         return !token.IsCancellationRequested && stop.Armed && owner.Pid != Environment.ProcessId &&
             owner == request.Owner && binding.Target.Reference == request.Target &&
             binding.Target.Bounds == request.Bounds && binding.Matches(request) &&
-            request.Effect is LocalNavigation && resolve(request) == binding &&
+            resolve(request) == binding &&
             source.IsCurrent(owner) && pixels.Unobstructed(request.Bounds) && scope.Active(binding.Target);
     }
 
@@ -46,7 +46,9 @@ internal sealed class ControlDispatcher(Scope scope, StopGate stop, ApprovalGate
         if (!Current(request, binding, token) || !scope.Read().Contains(binding.Target) ||
             !Current(request, binding, token)) return null;
         var center = Center(request.Bounds);
-        var hit = AutomationElement.FromPoint(new Point(center.X, center.Y));
+        var hit = binding.Target.Role == ControlType.Edit.Id
+            ? AutomationElement.FocusedElement
+            : AutomationElement.FromPoint(new Point(center.X, center.Y));
         for (var depth = 0; hit != null && depth < 4; depth++)
         {
             if (hit.Current.ProcessId != request.Owner.Pid || hit.Current.IsOffscreen ||
@@ -63,7 +65,7 @@ internal sealed class ControlDispatcher(Scope scope, StopGate stop, ApprovalGate
     internal Task<bool> ActivateAsync(BoundAction request, CancellationToken token)
     {
         var binding = resolve(request);
-        if (binding == null) return Task.FromResult(false);
+        if (binding == null || request.Effect is not LocalNavigation) return Task.FromResult(false);
         AutomationElement? element = null;
         BoundAction? Inspect()
         {
@@ -93,6 +95,53 @@ internal sealed class ControlDispatcher(Scope scope, StopGate stop, ApprovalGate
                 !GetCursorPos(out var cursor) || !cursor.Equals(center) || WindowFromPoint(center) != scope.Handle ||
                 !MouseFree() || !Current(action, binding, token)) return false;
             return NativeInput.Click(stop, token);
+        }
+        return policy.DispatchAsync(request, Inspect, Apply, token);
+    }
+
+    private static bool Terminal(string image)
+    {
+        var name = System.IO.Path.GetFileNameWithoutExtension(image).ToLowerInvariant();
+        return name is "cmd" or "powershell" or "pwsh" or "windowsterminal" or "conhost" or "wsl"
+            or "bash" or "wt" or "powershell_ise" or "openconsole" or "mintty";
+    }
+
+    internal Task<bool> EditAsync(BoundAction request, CancellationToken token)
+    {
+        var binding = resolve(request);
+        if (binding == null || binding.Target.Role != ControlType.Edit.Id || Terminal(scope.Owner.Image) ||
+            request.Effect is not (LocalEdit or LocalShortcut)) return Task.FromResult(false);
+
+        AutomationElement? element = null;
+        bool Focused()
+        {
+            if (element == null || !Current(request, binding, token)) return false;
+            var focused = AutomationElement.FocusedElement;
+            return focused != null && focused.Current.ProcessId == scope.Owner.Pid &&
+                focused.Current.ControlType == ControlType.Edit && focused.Current.HasKeyboardFocus &&
+                focused.Current.IsEnabled && focused.Current.BoundingRectangle == request.Bounds &&
+                focused.GetCurrentPropertyValue(AutomationElement.IsPasswordProperty, true) is false &&
+                scope.Matches(binding.Target, string.Join(".", focused.GetRuntimeId())) &&
+                !token.IsCancellationRequested && stop.Armed;
+        }
+
+        BoundAction? Inspect()
+        {
+            element = Find(request, binding, token);
+            return Focused() ? request : null;
+        }
+
+        bool Apply(BoundAction action)
+        {
+            if (element == null || !element.TryGetCurrentPattern(ValuePattern.Pattern, out var pattern) ||
+                pattern is not ValuePattern editor || editor.Current.IsReadOnly || !Focused()) return false;
+            if (action.Effect is LocalEdit edit)
+            {
+                editor.SetValue(edit.Text);
+                return true;
+            }
+            return action.Effect is LocalShortcut shortcut && MouseFree() &&
+                NativeInput.Shortcut(shortcut.Key, Focused);
         }
         return policy.DispatchAsync(request, Inspect, Apply, token);
     }

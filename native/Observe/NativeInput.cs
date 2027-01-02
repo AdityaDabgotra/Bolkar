@@ -11,6 +11,8 @@ internal static class NativeInput
     {
         [FieldOffset(0)] public uint Kind;
         [FieldOffset(20)] public uint MouseFlags;
+        [FieldOffset(8)] public ushort Key;
+        [FieldOffset(12)] public uint KeyFlags;
     }
 
     internal static bool Click(StopGate stop, CancellationToken token)
@@ -21,6 +23,37 @@ internal static class NativeInput
         var sent = SendInput(2, [down, up], Marshal.SizeOf<Input>());
         if (sent == 1) SendInput(1, [up], Marshal.SizeOf<Input>());
         return sent == 2;
+    }
+
+    internal readonly record struct Stroke(ushort Key, bool Up, bool Extended = false);
+
+    private static uint Keys(Stroke[] strokes)
+    {
+        var inputs = strokes.Select(stroke => new Input
+        {
+            Kind = 1,
+            Key = stroke.Key,
+            KeyFlags = (stroke.Up ? 2u : 0u) | (stroke.Extended ? 1u : 0u)
+        }).ToArray();
+        return SendInput((uint)inputs.Length, inputs, Marshal.SizeOf<Input>());
+    }
+
+    internal static bool Shortcut(EditKey command, Func<bool> current) => Chord(command, current, Keys);
+
+    internal static bool Chord(EditKey command, Func<bool> current, Func<Stroke[], uint> send)
+    {
+        if (!Environment.Is64BitProcess || command is not (EditKey.SelectAll or EditKey.End)) return false;
+        var ctrl = new Stroke(0x11, false);
+        var key = command == EditKey.SelectAll ? new Stroke(0x41, false) : new Stroke(0x23, false, true);
+        var lift = key with { Up = true };
+        var release = ctrl with { Up = true };
+        // A single OS batch is balanced. Never retry a partially delivered command.
+        if (!current()) return false;
+        var sent = send([ctrl, key, lift, release]);
+        if (sent == 4) return true;
+        if (sent == 2) send([lift]);
+        if (sent is > 0 and < 4) send([release]);
+        return false;
     }
 
     [DllImport("user32.dll")]

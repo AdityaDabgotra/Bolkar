@@ -13,6 +13,8 @@ internal sealed record Purchase(string Seller, string Item, string Currency, lon
 internal sealed record InstallPackage(string Package, string Publisher, string Version) : Effect;
 internal sealed record RunCommand(string Executable, string Arguments) : Effect;
 internal sealed record ChangeSetting(string Name, string Before, string After) : Effect;
+internal enum EditKey { Unknown, SelectAll, End }
+internal sealed record LocalShortcut(EditKey Key) : Effect;
 internal sealed record LocalEdit(string Text) : Effect;
 internal sealed record LocalNavigation : Effect;
 
@@ -46,7 +48,9 @@ internal sealed class ApprovalGate(Guid task, IConsent consent, TimeProvider clo
     private static bool Local(BoundAction item) => item.Effect switch
     {
         LocalNavigation => item.Route is InputRoute.Invoke or InputRoute.Click or InputRoute.Scroll
-            or InputRoute.Drag or InputRoute.Switch or InputRoute.Shortcut,
+            or InputRoute.Drag or InputRoute.Switch,
+        LocalShortcut shortcut => item.Route == InputRoute.Shortcut &&
+            shortcut.Key is EditKey.SelectAll or EditKey.End,
         LocalEdit edit => item.Route == InputRoute.Type && edit.Text is { Length: > 0 and <= 256 } &&
             !edit.Text.Any(char.IsControl),
         _ => false
