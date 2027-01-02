@@ -25,6 +25,11 @@ internal sealed class Scope(WindowIdentity owner, ISource source, Action<string>
 
     internal WindowIdentity Owner => owner;
 
+    internal bool Active(Target target)
+    {
+        lock (sync) return Allowed(generation) && references.ContainsValue(target.Reference);
+    }
+
     internal bool Matches(Target target, string runtimeId)
     {
         lock (sync)

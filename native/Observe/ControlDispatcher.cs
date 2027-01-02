@@ -7,7 +7,23 @@ namespace Bolkar.Observe;
 
 // This mapping is issued by a trusted application adapter after observation.
 // The caller cannot submit desktop coordinates, a process ID or a command string.
-internal sealed record LocalControl(Target Target, InputRoute Route);
+internal sealed record LocalControl(Target Target, BoundAction Binding)
+{
+    private readonly uint dpi = GetDpiForWindow(Binding.Owner.Handle);
+    private readonly nint monitor = MonitorFromWindow(Binding.Owner.Handle, 0);
+
+    internal bool Matches(BoundAction request)
+    {
+        var original = Binding with { Request = request.Request };
+        return original == request && dpi != 0 && monitor != 0 &&
+            GetDpiForWindow(request.Owner.Handle) == dpi && MonitorFromWindow(request.Owner.Handle, 0) == monitor;
+    }
+
+    [DllImport("user32.dll")]
+    private static extern uint GetDpiForWindow(nint window);
+    [DllImport("user32.dll")]
+    private static extern nint MonitorFromWindow(nint window, uint flags);
+}
 
 internal sealed class ControlDispatcher(Scope scope, StopGate stop, ApprovalGate policy,
     Func<BoundAction, LocalControl?> resolve)
@@ -20,9 +36,9 @@ internal sealed class ControlDispatcher(Scope scope, StopGate stop, ApprovalGate
         var owner = scope.Owner;
         return !token.IsCancellationRequested && stop.Armed && owner.Pid != Environment.ProcessId &&
             owner == request.Owner && binding.Target.Reference == request.Target &&
-            binding.Target.Bounds == request.Bounds && binding.Route == request.Route &&
+            binding.Target.Bounds == request.Bounds && binding.Matches(request) &&
             request.Effect is LocalNavigation && resolve(request) == binding &&
-            source.IsCurrent(owner) && pixels.Unobstructed(request.Bounds);
+            source.IsCurrent(owner) && pixels.Unobstructed(request.Bounds) && scope.Active(binding.Target);
     }
 
     private AutomationElement? Find(BoundAction request, LocalControl binding, CancellationToken token)
@@ -71,7 +87,7 @@ internal sealed class ControlDispatcher(Scope scope, StopGate stop, ApprovalGate
             if (binding.Target.Role != ControlType.Image.Id || action.Route != InputRoute.Click) return false;
             var center = Center(action.Bounds);
             if (WindowFromPoint(center) != scope.Handle || !MouseFree()) return false;
-            if (!SetCursorPos(center.X, center.Y)) return false;
+            if (!stop.Armed || token.IsCancellationRequested || !SetCursorPos(center.X, center.Y)) return false;
             var again = Find(action, binding, token);
             if (again == null || again.TryGetCurrentPattern(InvokePattern.Pattern, out _) ||
                 !GetCursorPos(out var cursor) || !cursor.Equals(center) || WindowFromPoint(center) != scope.Handle ||

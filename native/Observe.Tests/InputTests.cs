@@ -76,9 +76,10 @@ internal static class InputTests
             var initial = scope.Read();
             BoundAction Bind(Target target, InputRoute route)
             {
-                controls[target.Reference] = new LocalControl(target, route);
-                return new BoundAction(Guid.NewGuid(), task, 1, owner, target.Reference, target.Bounds,
+                var action = new BoundAction(Guid.NewGuid(), task, 1, owner, target.Reference, target.Bounds,
                     1, 1, Surface.Approved, true, true, route, new LocalNavigation());
+                controls[target.Reference] = new LocalControl(target, action);
+                return action;
             }
 
             var button = initial.Single(item => item.Role == ControlType.Button.Id);
@@ -102,6 +103,10 @@ internal static class InputTests
             Check(!await own.ActivateAsync(forged, token), "self-target");
             var invalid = click with { Request = Guid.NewGuid(), Route = InputRoute.Invoke };
             Check(!await dispatcher.ActivateAsync(invalid, token), "wrong route");
+            var stale = click with { Request = Guid.NewGuid(), Generation = 2 };
+            Check(!await dispatcher.ActivateAsync(stale, token), "wrong generation");
+            var layout = click with { Request = Guid.NewGuid(), Layout = 2 };
+            Check(!await dispatcher.ActivateAsync(layout, token), "changed layout");
             Check(Query("move") == "moved", "fixture movement");
             Check(!await dispatcher.ActivateAsync(click with { Request = Guid.NewGuid() }, token), "stale");
             var moved = Bind(scope.Read().Single(item => item.Role == ControlType.Button.Id), InputRoute.Invoke);
