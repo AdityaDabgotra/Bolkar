@@ -15,6 +15,8 @@ internal static class Program
     [STAThread]
     private static int Main(string[] args)
     {
+        if (args is ["--input-tests"]) return InputTests.Run();
+        if (args is ["--input-window"]) return InputWindow.Run();
         if (args is ["--ocr-fixture"])
         {
             var json = System.Text.Json.JsonSerializer.Serialize(OcrTests.Run());
