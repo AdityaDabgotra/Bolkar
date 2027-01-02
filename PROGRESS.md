@@ -1,13 +1,13 @@
 # Bolkar progress
 
-**2 January 2027 · Approved · B00–B13 complete · B14 in progress**
+**2 January 2027 · Approved · B00–B14 complete · B15 in progress**
 
 Read the [approved plan](Bolkar-Plan.md) and [bootstrap design](docs/design/B00-bootstrap.md) before resuming. The user approved the full plan. Do not ask again between features.
 
 | Milestone | Evidence |
 | --- | --- |
 | Initial setup | Empty public repository verified. MIT license committed as e6012e4. |
-| Active branch | B14 on feature/anthropic based on 3347a82. |
+| Active branch | B15 on feature/gemini based on eb1dd17. |
 | Local workspace | Git initialized. Local shell and browser failed during Windows sandbox startup. Local files may predate this log. Preserve them when reconciling history. |
 | Recovery | The repeated startup failure triggered a stop. The user authorized an alternate route. Work continues through GitHub. |
 | Verification | The mock ran in an isolated JS harness with ordered output, eight rejected inputs and three interruption positions. The [Windows checks](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52958883488) passed npm ci, format, lint, strict types, 3 unit tests, 1 integration test, build, AST checks, Gitleaks and demo. The [upgrade run](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52959011564) produced a clean npm audit. See the [manual review](docs/security/B00.md). |
@@ -141,8 +141,14 @@ At 68aa63b the intentional cold-construction delay produced an emergency stop im
 
 [PR #14](https://github.com/AdityaDabgotra/Bolkar/pull/14) merged at 3347a82. [Head](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53276925294), [PR checks](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53276937269), [main](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53277242715) and [cleanup](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53277243018) passed. Remote branch deletion confirmed. No local feature branch. Windows verification includes native tests, package audits, Gitleaks, npm ci --ignore-scripts, npm run verify, npm run demo and npm run test:desktop.
 
-## B14 in progress
+## B14 complete
 
 [Design note](docs/design/B14-anthropic.md). Complete the recorded acceptance tests and security review before merge.
 
 [Windows checks](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53277666244) passed 27 unit, 20 integration and one freeze test, Electron smoke, cold launch, native checks, formatting, lint, types, build and security scans. The Messages fixture inspected a synthetic header and base64 input, fragmented tool JSON, token counters, interrupted sockets and sanitized errors. [Manual review](docs/security/B14.md) records limitations. No cloud request or live key was used.
+
+[PR #15](https://github.com/AdityaDabgotra/Bolkar/pull/15) merged at eb1dd17. [Head](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53278002222), [PR checks](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53278011345), [main](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53278308319) and [cleanup](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53278308324) passed. Remote branch deletion confirmed. No local feature branch. Windows verification includes native tests, package audits, Gitleaks, npm ci --ignore-scripts, npm run verify, npm run demo and npm run test:desktop.
+
+## B15 in progress
+
+[Design note](docs/design/B15-gemini.md). Complete the recorded acceptance tests and security review before merge.
