@@ -1,0 +1,7 @@
+# B16 | One-use action confirmation
+
+**Acceptance** — Deny unknown, forbidden and out-of-scope effects. For deletion, sending, purchasing, installation, command execution and settings changes, exercise approval, refusal, expiry, replay, changed arguments, lost focus and indirect routes. One positive decision releases only its exact inert fixture effect.
+
+**Design** — Keep a per-task gate in the Windows worker. Only trusted application adapters may resolve concrete effects from proposed actions and cumulative state. An action binds the task, generation, target fingerprint, route, scope, operation and exact values. A trusted foreground/scope reader must agree before and immediately after review. Serialize dispatch and consume a unique request even if the result is uncertain. Use a Windows Hello prompt owned by a trusted local window, with an exact plain-text summary and no renderer approval channel. Unavailable verification, unknown controls, interruption and mixed effects fail closed. Never accept passwords or a command through generic input.
+
+**Tests** — Use a deterministic consent port and fake time with inert effects. Exercise all six classes plus races, forged and ambiguous proposals, replay, stale focus, revocation and cancellation. Build the real Windows verification adapter. Human authentication on a configured Windows device remains a release check. Rollback via reviewed revert, keeping ACT disconnected if confirmation cannot be trusted.

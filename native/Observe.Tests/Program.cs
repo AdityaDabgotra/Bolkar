@@ -84,6 +84,7 @@ internal static class Program
                 Check(password.IsVisible, "password fixture ready");
                 Check((await Task.Run(scope.Read)).Length == 0, "password rejected");
                 Console.WriteLine("Windows UIA fixture passed");
+                await ApprovalTests.Run();
                 app.Shutdown(0);
             }
             catch (Exception error)
