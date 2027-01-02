@@ -1,60 +1,62 @@
 using System.Runtime.InteropServices;
 
-internal sealed class DisplayLab : IDisposable
+// Test-only. Windows discards the hosted VM and its temporary device after each job.
+internal static class DisplayLab
 {
-    private nint handle;
-    private readonly Created ready;
-    private readonly ManualResetEventSlim complete = new();
-    private int result;
-    private string? id;
-
-    internal DisplayLab()
+    private static void RequireHosted()
     {
-        ready = (_, code, _, instance) =>
-        {
-            id = Marshal.PtrToStringUni(instance);
-            result = code;
-            complete.Set();
-        };
+        if (Environment.GetEnvironmentVariable("GITHUB_ACTIONS") != "true" ||
+            Environment.GetEnvironmentVariable("BOLKAR_RUNNER") != "github-hosted" ||
+            Environment.GetEnvironmentVariable("RUNNER_OS") != "Windows" ||
+            Environment.GetEnvironmentVariable("RUNNER_ARCH") != "X64")
+            throw new InvalidOperationException("Two active displays required");
     }
 
-    internal void Open()
+    private static void Check(bool success)
     {
-        if (GetSystemMetrics(80) >= 2) return;
-        if (Environment.GetEnvironmentVariable("GITHUB_ACTIONS") != "true" ||
-            Environment.GetEnvironmentVariable("BOLKAR_RUNNER") != "github-hosted")
-            throw new InvalidOperationException("Two active displays required");
-        var info = new Info
-        {
-            Size = Marshal.SizeOf<Info>(),
-            Instance = "BolkarFixture",
-            Hardware = Marshal.StringToHGlobalUni("usbmmidd\0\0"),
-            Flags = 0x0b,
-            Description = "Bolkar CI display"
-        };
+        if (!success) throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
+    }
+
+    internal static string Register()
+    {
+        RequireHosted();
+        var display = new Guid("4d36e968-e325-11ce-bfc1-08002be10318");
+        var devices = SetupDiCreateDeviceInfoList(ref display, 0);
+        Check(devices != -1);
         try
         {
-            var code = SwDeviceCreate("BolkarLab", @"HTREE\ROOT\0", ref info, 0, 0, ready, 0, out handle);
-            Marshal.ThrowExceptionForHR(code);
-            if (!complete.Wait(15000)) throw new TimeoutException("Display creation");
-            Console.WriteLine($"LAB-DEVICE creation 0x{result:X8}");
-            Marshal.ThrowExceptionForHR(result);
-            if (string.IsNullOrEmpty(id)) throw new InvalidOperationException("Missing CI device");
-            ConnectMonitor(id);
-            for (var index = 0; index < 25 && GetSystemMetrics(80) < 2; index++)
-            {
-                if (index is 5 or 15)
-                    Console.WriteLine($"LAB-DEVICE extend result {SetDisplayConfig(0, 0, 0, 0, 0x84)}");
-                Thread.Sleep(1000);
-            }
-            Console.WriteLine($"Monitor count {GetSystemMetrics(80)}");
-            if (GetSystemMetrics(80) < 2) throw new InvalidOperationException("Second display unavailable");
-            Thread.Sleep(5000);
+            var data = new Device { Size = Marshal.SizeOf<Device>() };
+            Check(SetupDiCreateDeviceInfoW(devices, "BolkarDisplay", ref display, null, 0, 1, ref data));
+            var hardware = System.Text.Encoding.Unicode.GetBytes("usbmmidd\0\0");
+            Check(SetupDiSetDeviceRegistryPropertyW(devices, ref data, 1, hardware, hardware.Length));
+            Check(SetupDiCallClassInstaller(0x19, devices, ref data));
+            var id = new char[512];
+            Check(SetupDiGetDeviceInstanceIdW(devices, ref data, id, id.Length, out _));
+            return new string(id).TrimEnd('\0');
         }
         finally
         {
-            Marshal.FreeHGlobal(info.Hardware);
+            SetupDiDestroyDeviceInfoList(devices);
         }
+    }
+
+    internal static void Open()
+    {
+        if (GetSystemMetrics(80) >= 2) return;
+        RequireHosted();
+        var id = Environment.GetEnvironmentVariable("BOLKAR_DISPLAY");
+        if (id == null || !id.StartsWith(@"ROOT\BOLKARDISPLAY\", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("Missing test display");
+        ConnectMonitor(id);
+        for (var index = 0; index < 25 && GetSystemMetrics(80) < 2; index++)
+        {
+            if (index is 5 or 15)
+                Console.WriteLine($"LAB-DEVICE extend result {SetDisplayConfig(0, 0, 0, 0, 0x84)}");
+            Thread.Sleep(1000);
+        }
+        Console.WriteLine($"Monitor count {GetSystemMetrics(80)}");
+        if (GetSystemMetrics(80) < 2) throw new InvalidOperationException("Second display unavailable");
+        Thread.Sleep(5000);
     }
 
     // Connect one virtual monitor only on our temporary software device.
@@ -85,26 +87,30 @@ internal sealed class DisplayLab : IDisposable
         throw new TimeoutException("Display interface unavailable");
     }
 
-    public void Dispose()
-    {
-        if (handle != 0) SwDeviceClose(handle);
-        GC.KeepAlive(ready);
-        complete.Dispose();
-    }
-
-    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
-    private struct Info
+    [StructLayout(LayoutKind.Sequential)]
+    private struct Device
     {
         public int Size;
-        public string Instance;
-        public nint Hardware, Compatible, Container;
-        public uint Flags;
-        public string Description;
-        public nint Location, Security;
+        public Guid Category;
+        public uint Instance;
+        public nint Reserved;
     }
 
-    private delegate void Created(nint device, int result, nint context, nint instance);
-
+    [DllImport("setupapi.dll", SetLastError = true)]
+    private static extern nint SetupDiCreateDeviceInfoList(ref Guid type, nint window);
+    [DllImport("setupapi.dll", CharSet = CharSet.Unicode, ExactSpelling = true, SetLastError = true)]
+    private static extern bool SetupDiCreateDeviceInfoW(nint devices, string name, ref Guid type,
+        string? description, nint window, int flags, ref Device data);
+    [DllImport("setupapi.dll", ExactSpelling = true, SetLastError = true)]
+    private static extern bool SetupDiSetDeviceRegistryPropertyW(nint devices, ref Device data, int key,
+        byte[] value, int size);
+    [DllImport("setupapi.dll", SetLastError = true)]
+    private static extern bool SetupDiCallClassInstaller(int action, nint devices, ref Device data);
+    [DllImport("setupapi.dll", CharSet = CharSet.Unicode, ExactSpelling = true, SetLastError = true)]
+    private static extern bool SetupDiGetDeviceInstanceIdW(nint devices, ref Device data, [Out] char[] id,
+        int size, out int required);
+    [DllImport("setupapi.dll")]
+    private static extern bool SetupDiDestroyDeviceInfoList(nint devices);
     [DllImport("cfgmgr32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
     private static extern int CM_Get_Device_Interface_ListW(ref Guid type, string id,
         [Out] char[] paths, int length, int flags);
@@ -118,11 +124,6 @@ internal sealed class DisplayLab : IDisposable
     [DllImport("kernel32.dll", SetLastError = true)]
     private static extern bool DeviceIoControl(Microsoft.Win32.SafeHandles.SafeFileHandle file,
         uint command, byte[] input, int size, nint output, int length, out uint written, nint overlapped);
-    [DllImport("cfgmgr32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
-    private static extern int SwDeviceCreate(string name, string parent, ref Info info, int count,
-        nint properties, Created notify, nint context, out nint handle);
-    [DllImport("cfgmgr32.dll")]
-    private static extern void SwDeviceClose(nint handle);
     [DllImport("user32.dll")]
     private static extern int GetSystemMetrics(int index);
     [DllImport("user32.dll")]

@@ -22,7 +22,8 @@ internal sealed partial class ControlDispatcher
         bool Apply(BoundAction action)
         {
             var amount = scroll.Down ? ScrollAmount.LargeIncrement : ScrollAmount.LargeDecrement;
-            if (pattern == null || !Current(action, binding, token) || !stop.Armed) return false;
+            if (pattern == null || !Current(action, binding, token) || !stop.Armed || token.IsCancellationRequested)
+                return false;
             pattern.Scroll(ScrollAmount.NoAmount, amount);
             return true;
         }
@@ -51,26 +52,31 @@ internal sealed partial class ControlDispatcher
             var start = Center(action.Bounds);
             var end = Center(finish.Bounds);
             if (!Stable() || !MouseFree() || WindowFromPoint(start) != scope.Handle ||
-                WindowFromPoint(end) != scope.Handle || !SetCursorPos(start.X, start.Y)) return false;
+                WindowFromPoint(end) != scope.Handle || !stop.Armed || token.IsCancellationRequested ||
+                !SetCursorPos(start.X, start.Y)) return false;
+            using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
             if (Inspect() == null || !GetCursorPos(out var cursor) || !cursor.Equals(start) ||
-                !MouseFree() || !NativeInput.Press(stop, token)) return false;
+                !MouseFree() || WindowFromPoint(start) != scope.Handle ||
+                !NativeInput.Press(stop, token)) return false;
             var released = false;
             try
             {
-                using var cancellation = token.Register(() => NativeInput.ReleasePointer());
+                // A stalled UIA provider cannot keep the button held indefinitely.
+                using var cancellation = deadline.Token.Register(() => NativeInput.ReleasePointer());
+                deadline.CancelAfter(TimeSpan.FromSeconds(2));
                 for (var i = 1; i <= 12; i++)
                 {
-                    if (token.WaitHandle.WaitOne(20) || !Stable() || !GetCursorPos(out var current) ||
+                    if (deadline.Token.WaitHandle.WaitOne(20) || !Stable() || !GetCursorPos(out var current) ||
                         !current.Equals(cursor)) return false;
                     cursor.X = start.X + (end.X - start.X) * i / 12;
                     cursor.Y = start.Y + (end.Y - start.Y) * i / 12;
-                    if (WindowFromPoint(cursor) != scope.Handle || !stop.Armed || token.IsCancellationRequested ||
-                        !SetCursorPos(cursor.X, cursor.Y)) return false;
+                    if (WindowFromPoint(cursor) != scope.Handle ||
+                        !NativeInput.MoveHeld(stop, deadline.Token, cursor.X, cursor.Y)) return false;
                 }
-                if (Find(finish, last, token) == null || !Stable() || !GetCursorPos(out var actual) ||
+                if (Find(finish, last, deadline.Token) == null || !Stable() || !GetCursorPos(out var actual) ||
                     !actual.Equals(end) || WindowFromPoint(end) != scope.Handle) return false;
                 released = NativeInput.ReleasePointer();
-                return released && stop.Armed && !token.IsCancellationRequested;
+                return released && stop.Armed && !deadline.IsCancellationRequested;
             }
             finally
             {
@@ -88,8 +94,8 @@ internal sealed partial class ControlDispatcher
         BoundAction? Inspect()
         {
             var owner = scope.Owner;
-            if (binding.Target.Depth != 0 || owner.Pid == Environment.ProcessId || owner != request.Owner || !binding.Matches(request) ||
-                resolve(request) != binding || !scope.Active(binding.Target) || request.Bounds != binding.Target.Bounds ||
+            if (binding.Target.Depth != 0 || owner.Pid == Environment.ProcessId || owner != request.Owner ||
+                !binding.Matches(request) || resolve(request) != binding || !scope.Active(binding.Target) || request.Bounds != binding.Target.Bounds ||
                 request.Target != binding.Target.Reference || !source.IsCurrent(change.From) ||
                 !WindowsSource.Present(owner) || !WindowsPixels.GetWindowRect(owner.Handle, out var box) ||
                 box.Left != request.Bounds.Left || box.Top != request.Bounds.Top ||

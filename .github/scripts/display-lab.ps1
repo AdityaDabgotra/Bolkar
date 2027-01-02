@@ -37,6 +37,9 @@ foreach ($name in 'usbmmidd.cat', 'x64/usbmmIdd.dll') {
         throw 'Untrusted hardware component'
     }
 }
+$env:BOLKAR_DISPLAY = & .\native\Observe.Tests\bin\Release\net10.0-windows10.0.19041.0\Observe.Tests.exe --register-display
+if ($LASTEXITCODE -ne 0 -or -not $env:BOLKAR_DISPLAY) { throw 'Test device registration failed' }
+Write-Output ("LAB-DEVICE " + $env:BOLKAR_DISPLAY)
 # The inbox PnP utility verifies catalog membership and the Windows driver policy.
-& (Join-Path $env:SystemRoot 'System32\pnputil.exe') /add-driver (Join-Path $root 'usbmmIdd.inf')
+& (Join-Path $env:SystemRoot 'System32\pnputil.exe') /add-driver (Join-Path $root 'usbmmIdd.inf') /install
 if ($LASTEXITCODE -ne 0) { throw 'Display package could not be staged' }

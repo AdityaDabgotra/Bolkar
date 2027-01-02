@@ -39,6 +39,17 @@ internal static class NativeInput
         }
     }
 
+    [DllImport("user32.dll")]
+    private static extern bool SetCursorPos(int x, int y);
+
+    internal static bool MoveHeld(StopGate stop, CancellationToken token, int x, int y)
+    {
+        lock (PointerLock)
+        {
+            return holding && stop.Armed && !token.IsCancellationRequested && SetCursorPos(x, y);
+        }
+    }
+
     internal static bool ReleasePointer()
     {
         lock (PointerLock)
