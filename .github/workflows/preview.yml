@@ -31,6 +31,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           dotnet run --project native/Observe.Tests -c Release --no-build
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet run --project native/Observe.Tests -c Release --no-build -- --input-tests
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           dotnet format native/Observe.Tests/Observe.Tests.csproj whitespace --verify-no-changes --no-restore
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           dotnet format native/Observe/Observe.csproj whitespace --verify-no-changes --no-restore

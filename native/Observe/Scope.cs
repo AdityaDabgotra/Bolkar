@@ -23,6 +23,22 @@ internal sealed class Scope(WindowIdentity owner, ISource source, Action<string>
 
     internal nint Handle => owner.Handle;
 
+    internal WindowIdentity Owner => owner;
+
+    internal bool Active(Target target)
+    {
+        lock (sync) return Allowed(generation) && references.ContainsValue(target.Reference);
+    }
+
+    internal bool Matches(Target target, string runtimeId)
+    {
+        lock (sync)
+        {
+            var key = $"{target.Role}/{runtimeId}";
+            return Allowed(generation) && references.TryGetValue(key, out var token) && token == target.Reference;
+        }
+    }
+
     internal void SetBlocked(IEnumerable<string> executables)
     {
         var names = new HashSet<string>(executables, StringComparer.OrdinalIgnoreCase);
