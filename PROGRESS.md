@@ -1,13 +1,13 @@
 # Bolkar progress
 
-**2 January 2027 · Approved · B00–B12 complete · B13 in progress**
+**2 January 2027 · Approved · B00–B13 complete · B14 in progress**
 
 Read the [approved plan](Bolkar-Plan.md) and [bootstrap design](docs/design/B00-bootstrap.md) before resuming. The user approved the full plan. Do not ask again between features.
 
 | Milestone | Evidence |
 | --- | --- |
 | Initial setup | Empty public repository verified. MIT license committed as e6012e4. |
-| Active branch | B13 on feature/ollama based on 85114f5. |
+| Active branch | B14 on feature/anthropic based on 3347a82. |
 | Local workspace | Git initialized. Local shell and browser failed during Windows sandbox startup. Local files may predate this log. Preserve them when reconciling history. |
 | Recovery | The repeated startup failure triggered a stop. The user authorized an alternate route. Work continues through GitHub. |
 | Verification | The mock ran in an isolated JS harness with ordered output, eight rejected inputs and three interruption positions. The [Windows checks](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52958883488) passed npm ci, format, lint, strict types, 3 unit tests, 1 integration test, build, AST checks, Gitleaks and demo. The [upgrade run](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52959011564) produced a clean npm audit. See the [manual review](docs/security/B00.md). |
@@ -133,8 +133,14 @@ At 68aa63b the intentional cold-construction delay produced an emergency stop im
 
 [PR #13](https://github.com/AdityaDabgotra/Bolkar/pull/13) merged at 85114f5. [Head](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53275664353), [PR checks](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53275668213), [main](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53276021260) and [cleanup](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53276011407) passed. Remote branch deletion confirmed. No local feature branch. Windows verification includes native tests, package audits, Gitleaks, npm ci --ignore-scripts, npm run verify, npm run demo and npm run test:desktop.
 
-## B13 in progress
+## B13 complete
 
 [Design note](docs/design/B13-ollama.md). Complete the recorded acceptance tests and security review before merge.
 
 [Windows feature checks](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53276582306) passed all 45 Node tests, the desktop smoke and cold-start regression, native gates, build, formatting, strict types, lint and audits. Ollama integration tests cover a synthetic image, usage, JSON, tools and failure paths in the task loop. Added an explicit abort-before-key-read assertion for the final runs. [Security review](docs/security/B13.md) records loopback trust and compatibility constraints.
+
+[PR #14](https://github.com/AdityaDabgotra/Bolkar/pull/14) merged at 3347a82. [Head](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53276925294), [PR checks](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53276937269), [main](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53277242715) and [cleanup](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53277243018) passed. Remote branch deletion confirmed. No local feature branch. Windows verification includes native tests, package audits, Gitleaks, npm ci --ignore-scripts, npm run verify, npm run demo and npm run test:desktop.
+
+## B14 in progress
+
+[Design note](docs/design/B14-anthropic.md). Complete the recorded acceptance tests and security review before merge.
