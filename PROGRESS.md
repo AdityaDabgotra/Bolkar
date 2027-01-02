@@ -160,3 +160,5 @@ At 68aa63b the intentional cold-construction delay produced an emergency stop im
 ## B16 in progress
 
 [Design note](docs/design/B16-approval-policy.md). Complete the recorded acceptance tests and security review before merge.
+
+[Windows feature run](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53280219348) passed six simulated approval matrices, native observation and watchdog checks, the 58 Node tests, cold launch and desktop smoke, builds, formatting, lint, type checks and security scans. The real Windows verification adapter compiled and refused a hidden owner. No interactive Windows Hello verification was attempted in CI. [Security review](docs/security/B16.md) describes the trusted adapter contract and release validation.

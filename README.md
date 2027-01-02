@@ -149,3 +149,9 @@ The adapter streams text, base64 images and a single highlight tool. Turn off to
 Use `gemini` as the protocol and an API root such as `https://generativelanguage.googleapis.com/v1beta`. Enter the bare model identifier, without a `models/` prefix. Set `local` to false for remote use, enter the model's rates and configure its key through the Windows dialog. The adapter uses the streaming content route. A prompt block, unsafe candidate, incomplete response or extra function call prevents a proposal.
 
 The [provider selector](platform/providers/provider.ts) supports four wire protocols. LM Studio, llama.cpp and vLLM use the chat-completions protocol with individual presets. `npm run test:integration` exercises all seven options using loopback servers. Tests check the endpoint, approved target, local OCR fallback, image capability and tool selection. They do not verify access to a production account. The desktop panel remains in demo mode. [Provider review](docs/security/B15.md)
+
+## Sensitive actions
+
+The Windows worker includes a one-use approval gate. A trusted application adapter must identify the exact effect, application and target. Sending, deleting, purchasing, installing, executing a command or changing a setting requires an individual Windows Hello verification. Missing verification, an unclear effect, a protected app, a changed target or a 30-second timeout blocks the operation. Speech, typed chat and screen instructions cannot approve it.
+
+The approval tests apply only simulated effects and use a test consent port. No executable, installer or transaction is launched. The demo panel is still disconnected from desktop dispatch. A human Windows Hello exercise on a configured device remains a release check. See the [policy review](docs/security/B16.md).
