@@ -17,6 +17,40 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
+      - name: Inventory the disposable Windows display lab
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms
+          foreach ($display in [System.Windows.Forms.Screen]::AllScreens) {
+            Write-Output ("DISPLAY " + $display.Bounds.ToString())
+          }
+          Get-CimInstance Win32_VideoController | Select-Object Name, DriverVersion
+          Get-Command devgen.exe, devcon.exe -ErrorAction SilentlyContinue | Select-Object Source
+          $release = Invoke-RestMethod 'https://api.github.com/repos/VirtualDrivers/Virtual-Display-Driver/releases/tags/26.12.3'
+          foreach ($asset in $release.assets) {
+            Write-Output ("LAB-ASSET " + $asset.name + " " + $asset.digest)
+          }
+          $driver = $release.assets | Where-Object name -eq 'VirtualDisplayDriver-x64.Driver.Only.zip'
+          if ($driver) {
+            $file = Join-Path $env:RUNNER_TEMP 'display-inspection.zip'
+            Invoke-WebRequest 'https://github.com/VirtualDrivers/Virtual-Display-Driver/releases/download/26.12.3/VirtualDisplayDriver-x64.Driver.Only.zip' -OutFile $file
+            $digest = (Get-FileHash -Algorithm SHA256 -LiteralPath $file).Hash
+            if ($driver.digest -ne ("sha256:" + $digest)) { throw 'Digest mismatch' }
+            $archive = [System.IO.Compression.ZipFile]::OpenRead($file)
+            foreach ($entry in $archive.Entries) {
+              Write-Output ("LAB-FILE " + $entry.FullName)
+              if ($entry.Name -like '*.inf') {
+                $reader = [System.IO.StreamReader]::new($entry.Open())
+                while (($row = $reader.ReadLine()) -ne $null) {
+                  if ($row -match 'Root|CatalogFile|MTTVDD|HardwareId|DeviceName|DeviceDesc|VDD_Install|SWD') {
+                    Write-Output ("LAB-INF " + $row)
+                  }
+                }
+                $reader.Dispose()
+              }
+            }
+            $archive.Dispose()
+          }
       - name: Verify Windows UI Automation boundaries
         shell: pwsh
         timeout-minutes: 4
