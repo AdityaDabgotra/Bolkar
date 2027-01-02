@@ -25,7 +25,7 @@ internal sealed record LocalControl(Target Target, BoundAction Binding)
     private static extern nint MonitorFromWindow(nint window, uint flags);
 }
 
-internal sealed class ControlDispatcher(Scope scope, StopGate stop, ApprovalGate policy,
+internal sealed partial class ControlDispatcher(Scope scope, StopGate stop, ApprovalGate policy,
     Func<BoundAction, LocalControl?> resolve)
 {
     private readonly WindowsSource source = new();
@@ -49,14 +49,15 @@ internal sealed class ControlDispatcher(Scope scope, StopGate stop, ApprovalGate
         var hit = binding.Target.Role == ControlType.Edit.Id
             ? AutomationElement.FocusedElement
             : AutomationElement.FromPoint(new Point(center.X, center.Y));
-        for (var depth = 0; hit != null && depth < 4; depth++)
+        for (var depth = 0; hit != null && depth <= 12; depth++)
         {
             if (hit.Current.ProcessId != request.Owner.Pid || hit.Current.IsOffscreen ||
                 !hit.Current.IsEnabled || hit.GetCurrentPropertyValue(AutomationElement.IsPasswordProperty, true)
                 is not false) return null;
             if (hit.Current.ControlType.Id == binding.Target.Role && hit.Current.BoundingRectangle == request.Bounds &&
                 scope.Matches(binding.Target, string.Join(".", hit.GetRuntimeId()))) return hit;
-            if (hit.Current.ControlType != ControlType.Text) return null;
+            if (hit.Current.ControlType != ControlType.Text && binding.Target.Role != ControlType.List.Id)
+                return null;
             hit = TreeWalker.RawViewWalker.GetParent(hit);
         }
         return null;

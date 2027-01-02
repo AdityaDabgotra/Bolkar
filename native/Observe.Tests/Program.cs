@@ -22,7 +22,8 @@ internal static class Program
             return 0;
         }
         if (args is ["--input-tests"]) return InputTests.Run();
-        if (args is ["--input-window"]) return InputWindow.Run();
+        if (args is ["--input-window", var pid] && int.TryParse(pid, out var parent) && parent > 0)
+            return InputWindow.Run(parent);
         if (args is ["--ocr-fixture"])
         {
             var json = System.Text.Json.JsonSerializer.Serialize(OcrTests.Run());

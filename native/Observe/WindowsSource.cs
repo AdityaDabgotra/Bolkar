@@ -6,9 +6,12 @@ namespace Bolkar.Observe;
 
 internal sealed class WindowsSource : ISource
 {
-    public bool IsCurrent(WindowIdentity owner)
+    public bool IsCurrent(WindowIdentity owner) =>
+        owner.Handle == GetForegroundWindow() && Present(owner);
+
+    internal static bool Present(WindowIdentity owner)
     {
-        if (owner.Handle == 0 || owner.Handle != GetForegroundWindow() || !IsWindowVisible(owner.Handle))
+        if (owner.Handle == 0 || !IsWindowVisible(owner.Handle))
             return false;
         GetWindowThreadProcessId(owner.Handle, out var pid);
         if (pid != owner.Pid || !NormalDesktop()) return false;

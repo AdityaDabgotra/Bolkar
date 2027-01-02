@@ -15,15 +15,15 @@ internal static class InputTests
         public Task<bool> ConfirmAsync(string summary, CancellationToken stop) => Task.FromResult(false);
     }
 
-    internal static int Run()
+    internal static int Run(bool dual = false)
     {
         var stop = new StopGate();
-        var thread = new Thread(() => stop.Run(stop.Pulse, () => { })) { IsBackground = true };
+        var thread = new Thread(() => stop.Run(stop.Pulse, () => NativeInput.ReleasePointer())) { IsBackground = true };
         thread.Start();
         try
         {
             Check(SpinWait.SpinUntil(() => stop.Armed, 2000), "emergency shortcut unavailable");
-            var work = Task.Run(() => Exercise(stop));
+            var work = Task.Run(() => Exercise(stop, dual));
             while (!work.IsCompleted)
             {
                 stop.Pulse();
@@ -40,7 +40,7 @@ internal static class InputTests
         }
     }
 
-    private static async Task Exercise(StopGate stop)
+    private static async Task Exercise(StopGate stop, bool dual)
     {
         var executable = Environment.ProcessPath ?? throw new InvalidOperationException("app host");
         Check(System.IO.Path.GetFileName(executable) == "Observe.Tests.exe", "fixed test executable");
@@ -49,7 +49,7 @@ internal static class InputTests
             UseShellExecute = false,
             RedirectStandardInput = true,
             RedirectStandardOutput = true,
-            ArgumentList = { "--input-window" }
+            ArgumentList = { "--input-window", Environment.ProcessId.ToString() }
         };
         using var child = Process.Start(start) ?? throw new InvalidOperationException("fixture start");
         using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));
@@ -119,6 +119,8 @@ internal static class InputTests
             Check(Query("count") == "1,1", "no additional effects");
             await EditTests.Run(scope, dispatcher, controls, task, Query, token);
             Check(Query("count") == "1,1", "edit isolation");
+            await PointerTests.Run(scope, dispatcher, gate, controls, stop, task, Query, dual, token);
+            Check(Query("count") == "1,1", "pointer isolation");
         }
         finally
         {
