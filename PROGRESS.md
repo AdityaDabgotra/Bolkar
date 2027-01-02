@@ -176,3 +176,5 @@ At 68aa63b the intentional cold-construction delay produced an emergency stop im
 ## B18 in progress
 
 [Design note](docs/design/B18-text-shortcuts.md). Complete the recorded acceptance tests and security review before merge.
+
+[Windows checks](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53282813773) passed the Unicode and keyboard fixture, scope and stop regressions, activation, 58 Node tests, smoke and cold launch, build, lint, formatting, type checks and audits. One approved edit and zero password writes were observed. The final revision repeats the scope and foreground check after UIA property reads. [Manual review](docs/security/B18.md) records target trust and interruption limits.

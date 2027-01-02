@@ -122,6 +122,7 @@ internal sealed class ControlDispatcher(Scope scope, StopGate stop, ApprovalGate
                 focused.Current.IsEnabled && focused.Current.BoundingRectangle == request.Bounds &&
                 focused.GetCurrentPropertyValue(AutomationElement.IsPasswordProperty, true) is false &&
                 scope.Matches(binding.Target, string.Join(".", focused.GetRuntimeId())) &&
+                source.IsCurrent(request.Owner) && scope.Active(binding.Target) &&
                 !token.IsCancellationRequested && stop.Armed;
         }
 
@@ -140,8 +141,8 @@ internal sealed class ControlDispatcher(Scope scope, StopGate stop, ApprovalGate
                 editor.SetValue(edit.Text);
                 return true;
             }
-            return action.Effect is LocalShortcut shortcut && MouseFree() &&
-                NativeInput.Shortcut(shortcut.Key, Focused);
+            return action.Effect is LocalShortcut shortcut &&
+                NativeInput.Shortcut(shortcut.Key, () => Focused() && MouseFree());
         }
         return policy.DispatchAsync(request, Inspect, Apply, token);
     }
