@@ -169,3 +169,17 @@ The fixture counts a button invocation and a click on an image separately. It re
 ### Unicode and shortcuts
 
 The isolated input test also writes a synthetic multilingual value to a focused edit control using UI Automation. It verifies Ctrl+A and Ctrl+End using the fixture's actual selection and caret. It neither reads the clipboard nor types into a terminal. The test replaces the control with a password box and checks that no password-change event occurs. Use the isolated test desktop described above. [Text input review](docs/security/B18.md)
+
+### Pointer actions and display switching
+
+The isolated input test also scrolls a list and performs an interrupted drag followed by a full drag. The fixture reports its actual scroll position, button releases and completed drops.
+
+To exercise window switching, use a disposable interactive desktop **with two displays in Extend mode**. Close Bolkar, then run the following command. It moves the real pointer, sends input to the test app and changes the foreground window.
+
+```powershell
+dotnet run --project native/Observe.Tests -c Release -- --dual-input-tests
+```
+
+The test checks that Windows assigns the two fixture windows to different monitors. It rejects changed layout and a blocked app, then checks the active window independently. On a single-display developer machine it stops before dispatch. The hosted CI job alone provisions a virtual screen when needed. Do not run the CI provisioning script on a personal machine.
+
+The CI lab uses USB Mobile Monitor Virtual Display (usbmmidd v2), copyright 2014–2021 Amyuni Technologies Inc. The vendor's license remains in the downloaded package. Bolkar does not ship the driver or run its installer. See the [test environment and security review](docs/security/B19.md).

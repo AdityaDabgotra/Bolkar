@@ -184,3 +184,5 @@ At 68aa63b the intentional cold-construction delay produced an emergency stop im
 ## B19 in progress
 
 [Design note](docs/design/B19-pointer-switch.md). Complete the recorded acceptance tests and security review before merge.
+
+[Windows checks](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53285781189) and [preview](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53285781247) passed at 77be6fd, including 58 Node tests, smoke and cold launch, native tests, build, format, strict types, lint, static checks and audits. Verified actual scrolling, an interrupted drag with one release and no drop, a full drag with one drop and activation across two Windows monitors. The first package was refused on publisher mismatch. The software-device API returned 0x8007007E in both jobs at 944c43a. SetupAPI registered a working display. Immediate activation verification failed in both jobs at 427b3c5. Observing asynchronous foreground activation resolved it without a second dispatch. [Review](docs/security/B19.md). Next after merge, cleanup and main checks is B20.
