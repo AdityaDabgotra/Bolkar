@@ -1,6 +1,6 @@
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
-import { localProfile, presets } from "../platform/providers/local.ts";
+import { localProfile, localRoot, localServers } from "../platform/providers/local.ts";
 import { loadProfile, saveProfile } from "../platform/providers/profile.ts";
 import { vault } from "../platform/windows/vault.ts";
 
@@ -12,8 +12,8 @@ try {
   const keys = vault(join(import.meta.dirname, "..", "dist", "vault"));
   const [, , command, ...args] = process.argv;
   if (command === "list" && !args.length) {
-    for (const item of presets) {
-      console.log(`${item.id}  ${item.name}  http://127.0.0.1:${item.port}/v1`);
+    for (const item of localServers) {
+      console.log(`${item.id}  ${item.name}  ${localRoot(item)}`);
     }
   } else {
     if (command === "local" || (command === "save" && args.length === 1 && args[0])) {

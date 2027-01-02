@@ -34,3 +34,11 @@ test("preset overrides stay local and reject ambiguous options", () => {
   assert.throws(() => localProfile(["unknown", "fixture"]));
   assert.throws(() => localProfile(["vllm"]));
 });
+
+test("Ollama uses the native root and shares the local-only checks", () => {
+  const item = localProfile(["ollama", "model:latest", "--tools"]);
+  assert.equal(item.endpoint, "http://127.0.0.1:11434");
+  assert.equal(item.protocol, "ollama");
+  assert.ok(item.local && item.tools && !item.images);
+  assert.throws(() => localProfile(["ollama", "model", "--endpoint=https://example.org"]));
+});
