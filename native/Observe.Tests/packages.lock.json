@@ -1,7 +1,7 @@
 {
   "version": 1,
   "dependencies": {
-    "net10.0-windows7.0": {
+    "net10.0-windows10.0.19041.0": {
       "TesseractOCR.Languages.English": {
         "type": "Direct",
         "requested": "[1.0.0, 1.0.0]",
