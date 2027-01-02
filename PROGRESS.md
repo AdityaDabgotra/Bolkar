@@ -1,13 +1,13 @@
 # Bolkar progress
 
-**2 January 2027 · Approved · B00–B11 complete · B12 in progress**
+**2 January 2027 · Approved · B00–B12 complete · B13 in progress**
 
 Read the [approved plan](Bolkar-Plan.md) and [bootstrap design](docs/design/B00-bootstrap.md) before resuming. The user approved the full plan. Do not ask again between features.
 
 | Milestone | Evidence |
 | --- | --- |
 | Initial setup | Empty public repository verified. MIT license committed as e6012e4. |
-| Active branch | B12 on feature/local-profiles based on 89fce8c. |
+| Active branch | B13 on feature/ollama based on 85114f5. |
 | Local workspace | Git initialized. Local shell and browser failed during Windows sandbox startup. Local files may predate this log. Preserve them when reconciling history. |
 | Recovery | The repeated startup failure triggered a stop. The user authorized an alternate route. Work continues through GitHub. |
 | Verification | The mock ran in an isolated JS harness with ordered output, eight rejected inputs and three interruption positions. The [Windows checks](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52958883488) passed npm ci, format, lint, strict types, 3 unit tests, 1 integration test, build, AST checks, Gitleaks and demo. The [upgrade run](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52959011564) produced a clean npm audit. See the [manual review](docs/security/B00.md). |
@@ -117,7 +117,7 @@ One [preview run](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53170389
 
 [PR #12](https://github.com/AdityaDabgotra/Bolkar/pull/12) merged at 89fce8c. [Head](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53172127778), [PR checks](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53172136581), [main](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53172527604) and [cleanup](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53172527693) passed. Remote branch deletion confirmed. No local feature branch. Windows verification includes native tests, package audits, Gitleaks, npm ci --ignore-scripts, npm run verify, npm run demo and npm run test:desktop.
 
-## B12 in progress
+## B12 complete
 
 [Design note](docs/design/B12-local-profiles.md). Complete the recorded acceptance tests and security review before merge.
 
@@ -130,3 +130,9 @@ The first custom-scheme test reached the document but the Resource Timing entrie
 The third intermittent launch failure occurred in [Windows checks](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53174198225) at 6d5f174 during navigation with code -2. The user authorized resuming on 2 January. The local sandbox still fails at setup. Continue through GitHub Windows CI. Add a deterministic cold-start case alongside the existing real freeze test. No timeout changes or retries.
 
 At 68aa63b the intentional cold-construction delay produced an emergency stop immediately followed by -2 on each runner. Existing smoke and freeze tests passed before this new regression test failed. Move hidden window construction before the heartbeat and require stop registration before navigation, showing the panel or registering its shortcut. The security review links the three jobs for this experiment.
+
+[PR #13](https://github.com/AdityaDabgotra/Bolkar/pull/13) merged at 85114f5. [Head](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53275664353), [PR checks](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53275668213), [main](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53276021260) and [cleanup](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53276011407) passed. Remote branch deletion confirmed. No local feature branch. Windows verification includes native tests, package audits, Gitleaks, npm ci --ignore-scripts, npm run verify, npm run demo and npm run test:desktop.
+
+## B13 in progress
+
+[Design note](docs/design/B13-ollama.md). Complete the recorded acceptance tests and security review before merge.
