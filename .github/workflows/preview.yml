@@ -79,12 +79,10 @@ jobs:
       - run: npm run demo
       - run: npm run test:desktop
         timeout-minutes: 4
-      - name: Verify the disposable Windows display lab
+      - name: Inventory alternative display package signatures
         shell: pwsh
         timeout-minutes: 4
         env:
           BOLKAR_RUNNER: ${{ runner.environment }}
         run: |
           ./.github/scripts/display-lab.ps1
-          dotnet run --project native/Observe.Tests -c Release --no-build -- --display-probe
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

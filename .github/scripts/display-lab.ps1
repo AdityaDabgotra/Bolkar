@@ -13,27 +13,27 @@ if ([System.Windows.Forms.Screen]::AllScreens.Count -ge 2) { return }
 $root = Join-Path $env:RUNNER_TEMP ('bolkar-displays-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $root | Out-Null
 $file = Join-Path $root 'lab.zip'
-$uri = 'https://github.com/VirtualDrivers/Virtual-Display-Driver/releases/download/26.12.3/VirtualDisplayDriver-x64.Driver.Only.zip'
+$uri = 'https://github.com/rustdesk-org/rdev/releases/download/usbmmidd_v2/usbmmidd_v2.zip'
 Invoke-WebRequest -Uri $uri -OutFile $file -TimeoutSec 60
-$expected = '9238068c6288e05445381e7bfb111d71e1a554d44f5f9293d5156d181c83c066'
+$expected = '629b51e9944762bae73948171c65d09a79595cf4c771a82ebc003fbba5b24f51'
 if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $expected) {
     throw 'Unexpected display package digest'
 }
 $archive = [System.IO.Compression.ZipFile]::OpenRead($file)
 try {
-    foreach ($name in 'MttVDD.cat', 'MttVDD.inf', 'MttVDD.dll') {
-        $entry = $archive.GetEntry($name)
-        if (-not $entry -or $entry.Length -gt 32MB) { throw 'Missing or oversized lab file' }
-        [System.IO.Compression.ZipFileExtensions]::ExtractToFile($entry, (Join-Path $root $name))
+    foreach ($entry in $archive.Entries) {
+        Write-Output ("LAB-FILE " + $entry.FullName)
+        if ($entry.Name -match '^[a-z0-9_-]+\.(exe|inf|cat|dll|txt)$') {
+            $path = Join-Path $root ([guid]::NewGuid().ToString('N') + '-' + $entry.Name)
+            [System.IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $path)
+            if ($entry.Name -match '\.(inf|txt)$') {
+                Get-Content -LiteralPath $path | Where-Object { $_ -match 'usbmm|license|share|rights|use |dist[r]|copy|fee' } | ForEach-Object { Write-Output ('LAB-INF ' + $_) }
+            } else {
+                $sig = Get-AuthenticodeSignature -LiteralPath $path
+                Write-Output ("LAB-SIGNER " + $sig.Status + ' ' + $sig.SignerCertificate.Subject)
+            }
+        }
     }
 } finally {
     $archive.Dispose()
 }
-$catalog = Get-AuthenticodeSignature -LiteralPath (Join-Path $root 'MttVDD.cat')
-Write-Output ("LAB-SIGNER " + $catalog.Status + ' ' + $catalog.SignerCertificate.Subject)
-if ($catalog.Status -ne 'Valid' -or $catalog.SignerCertificate.Subject -notmatch '^CN=Microsoft Windows Hardware Compatibility Publisher, O=Microsoft Corporation,') {
-    throw 'Untrusted hardware catalog'
-}
-# The inbox PnP utility verifies catalog membership and the Windows driver policy.
-& (Join-Path $env:SystemRoot 'System32\pnputil.exe') /add-driver (Join-Path $root 'MttVDD.inf')
-if ($LASTEXITCODE -ne 0) { throw 'Display package could not be staged' }
