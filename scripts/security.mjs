@@ -80,6 +80,8 @@ const providers = [
   "adapter",
   "ollama",
   "anthropic",
+  "gemini",
+  "provider",
 ];
 for (const module of providers) {
   const code = await readFile(`platform/providers/${module}.ts`, "utf8");
