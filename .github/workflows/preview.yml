@@ -36,6 +36,15 @@ jobs:
           dotnet format native/Observe.Tests/Observe.Tests.csproj whitespace --verify-no-changes --no-restore
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           dotnet format native/Observe/Observe.csproj whitespace --verify-no-changes --no-restore
+      - name: Verify pointer actions on two active Windows displays
+        shell: pwsh
+        timeout-minutes: 4
+        env:
+          BOLKAR_RUNNER: ${{ runner.environment }}
+        run: |
+          ./.github/scripts/display-lab.ps1
+          dotnet run --project native/Observe.Tests -c Release --no-build -- --dual-input-tests
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Verify Windows credential helper
         shell: pwsh
         env:
@@ -79,12 +88,3 @@ jobs:
       - run: npm run demo
       - run: npm run test:desktop
         timeout-minutes: 4
-      - name: Verify pointer actions on two active Windows displays
-        shell: pwsh
-        timeout-minutes: 4
-        env:
-          BOLKAR_RUNNER: ${{ runner.environment }}
-        run: |
-          ./.github/scripts/display-lab.ps1
-          dotnet run --project native/Observe.Tests -c Release --no-build -- --dual-input-tests
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

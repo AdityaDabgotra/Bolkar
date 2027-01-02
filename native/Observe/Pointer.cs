@@ -91,27 +91,54 @@ internal sealed partial class ControlDispatcher
         var binding = resolve(request);
         if (binding?.Target.Role != ControlType.Window.Id || request.Effect is not LocalSwitch change)
             return Task.FromResult(false);
+        BoundAction? Reject(string reason)
+        {
+            diagnostic?.Invoke($"Switch rejected at {reason}");
+            return null;
+        }
         BoundAction? Inspect()
         {
             var owner = scope.Owner;
             if (binding.Target.Depth != 0 || owner.Pid == Environment.ProcessId || owner != request.Owner ||
-                !binding.Matches(request) || resolve(request) != binding || !scope.Active(binding.Target) || request.Bounds != binding.Target.Bounds ||
-                request.Target != binding.Target.Reference || !source.IsCurrent(change.From) ||
-                !WindowsSource.Present(owner) || !WindowsPixels.GetWindowRect(owner.Handle, out var box) ||
+                !binding.Matches(request) || resolve(request) != binding) return Reject("binding");
+            if (!scope.Active(binding.Target) || request.Bounds != binding.Target.Bounds ||
+                request.Target != binding.Target.Reference) return Reject("scope");
+            if (!source.IsCurrent(change.From) || !WindowsSource.Present(owner)) return Reject("foreground");
+            if (!WindowsPixels.GetWindowRect(owner.Handle, out var box) ||
                 box.Left != request.Bounds.Left || box.Top != request.Bounds.Top ||
-                box.Right != request.Bounds.Right || box.Bottom != request.Bounds.Bottom ||
-                !stop.Armed || token.IsCancellationRequested) return null;
+                box.Right != request.Bounds.Right || box.Bottom != request.Bounds.Bottom) return Reject("rectangle");
+            if (!stop.Armed || token.IsCancellationRequested) return Reject("stopped");
             var window = AutomationElement.FromHandle(owner.Handle);
             if (window.Current.ProcessId != owner.Pid || window.Current.ControlType != ControlType.Window ||
                 !window.Current.IsEnabled || window.Current.IsOffscreen ||
-                window.GetCurrentPropertyValue(AutomationElement.IsPasswordProperty, true) is not false ||
-                !scope.Matches(binding.Target, string.Join(".", window.GetRuntimeId())) ||
-                !WindowsSource.Present(owner) || !source.IsCurrent(change.From) ||
-                !stop.Armed || token.IsCancellationRequested) return null;
+                window.GetCurrentPropertyValue(AutomationElement.IsPasswordProperty, true) is not false)
+                return Reject("UIA properties");
+            if (!scope.Matches(binding.Target, string.Join(".", window.GetRuntimeId())))
+                return Reject("runtime identity");
+            if (!WindowsSource.Present(owner) || !source.IsCurrent(change.From) ||
+                !stop.Armed || token.IsCancellationRequested) return Reject("revalidation");
             return request;
         }
-        bool Apply(BoundAction action) =>
-            Inspect() != null && SetForegroundWindow(action.Owner.Handle) && source.IsCurrent(action.Owner);
+        bool Apply(BoundAction action)
+        {
+            if (Inspect() == null) return false;
+            if (!SetForegroundWindow(action.Owner.Handle))
+            {
+                diagnostic?.Invoke("Switch declined by Windows");
+                return false;
+            }
+            // The target's input queue processes activation asynchronously.
+            // Only observe the result. Never send the switch a second time.
+            for (var attempt = 0; attempt < 50; attempt++)
+            {
+                if (!stop.Armed || token.IsCancellationRequested || !scope.Active(binding.Target) ||
+                    !binding.Matches(action)) return false;
+                if (source.IsCurrent(action.Owner)) return true;
+                if (token.WaitHandle.WaitOne(10)) return false;
+            }
+            diagnostic?.Invoke("Switch unverified");
+            return false;
+        }
         return policy.DispatchAsync(request, Inspect, Apply, token);
     }
 

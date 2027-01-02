@@ -26,7 +26,7 @@ internal sealed record LocalControl(Target Target, BoundAction Binding)
 }
 
 internal sealed partial class ControlDispatcher(Scope scope, StopGate stop, ApprovalGate policy,
-    Func<BoundAction, LocalControl?> resolve)
+    Func<BoundAction, LocalControl?> resolve, Action<string>? diagnostic = null)
 {
     private readonly WindowsSource source = new();
     private readonly WindowsPixels pixels = new(scope.Handle);

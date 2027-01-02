@@ -64,11 +64,13 @@ internal static class PointerTests
         var change = new BoundAction(Guid.NewGuid(), task, 4, second, root.Reference, root.Bounds,
             1, 4, Surface.Approved, true, true, InputRoute.Switch, new LocalSwitch(scope.Owner));
         var binding = new LocalControl(root, change);
-        var switcher = new ControlDispatcher(destination, stop, policy, _ => binding);
+        var switcher = new ControlDispatcher(destination, stop, policy, _ => binding, Console.WriteLine);
         Check(query("primary") == "primary", "primary foreground");
         Check(!await switcher.SwitchAsync(change with { Request = Guid.NewGuid(), Layout = 9 }, token), "stale display");
         Check(query("active") == "primary", "still primary");
-        Check(await switcher.SwitchAsync(change, token), "window activation");
+        var switched = await switcher.SwitchAsync(change, token);
+        Console.WriteLine($"Switch verified {switched}, fixture state {query("active")}");
+        Check(switched, "window activation");
         Check(SpinWait.SpinUntil(() => query("active") == "secondary", 2000), "secondary confirmed");
         Check(query("primary") == "primary", "return");
         destination.SetBlocked([second.Image]);
