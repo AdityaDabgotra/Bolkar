@@ -71,7 +71,16 @@ assert.equal(vault.match(/\bspawn\(/g)?.length, 1);
 assert.ok(vault.includes('spawn(join(root, "Vault.exe"), [], {'));
 assert.ok(vault.includes("shell: false"));
 assert.doesNotMatch(vault, /\b(exec|execSync|execFile|eval|fork|spawnSync|console)\b/);
-const providers = ["profile", "transport", "chat", "stream", "local", "adapter", "ollama"];
+const providers = [
+  "profile",
+  "transport",
+  "chat",
+  "stream",
+  "local",
+  "adapter",
+  "ollama",
+  "anthropic",
+];
 for (const module of providers) {
   const code = await readFile(`platform/providers/${module}.ts`, "utf8");
   assert.doesNotMatch(code, /\b(child_process|eval|console|electron|WebSocket|fetch)\b/);
