@@ -1,13 +1,13 @@
 # Bolkar progress
 
-**2 January 2027 · Approved · B00–B16 complete · B17 in progress**
+**2 January 2027 · Approved · B00–B17 complete · B18 in progress**
 
 Read the [approved plan](Bolkar-Plan.md) and [bootstrap design](docs/design/B00-bootstrap.md) before resuming. The user approved the full plan. Do not ask again between features.
 
 | Milestone | Evidence |
 | --- | --- |
 | Initial setup | Empty public repository verified. MIT license committed as e6012e4. |
-| Active branch | B17 on feature/invoke-click based on 53722db. |
+| Active branch | B18 on feature/text-shortcuts based on 18fe64f. |
 | Local workspace | Git initialized. Local shell and browser failed during Windows sandbox startup. Local files may predate this log. Preserve them when reconciling history. |
 | Recovery | The repeated startup failure triggered a stop. The user authorized an alternate route. Work continues through GitHub. |
 | Verification | The mock ran in an isolated JS harness with ordered output, eight rejected inputs and three interruption positions. The [Windows checks](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52958883488) passed npm ci, format, lint, strict types, 3 unit tests, 1 integration test, build, AST checks, Gitleaks and demo. The [upgrade run](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52959011564) produced a clean npm audit. See the [manual review](docs/security/B00.md). |
@@ -165,8 +165,16 @@ At 68aa63b the intentional cold-construction delay produced an emergency stop im
 
 [PR #17](https://github.com/AdityaDabgotra/Bolkar/pull/17) merged at 53722db. [Head](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53280520527), [PR checks](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53280532352), [main](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53280814937) and [cleanup](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53280814641) passed. Remote branch deletion confirmed. No local feature branch. Windows verification includes native tests, package audits, Gitleaks, npm ci --ignore-scripts, npm run verify, npm run demo and npm run test:desktop.
 
-## B17 in progress
+## B17 complete
 
 [Design note](docs/design/B17-invoke-click.md). Complete the recorded acceptance tests and security review before merge.
 
 [Windows checks](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53281676175) passed the UIA invocation and image click tests in a separate fixture, including disarmed, replayed, self-targeting, changed generation, changed layout, stale geometry, denied app and lost focus cases. The 58 Node tests, Electron smoke, cold startup, native tests, build, format, types, lint and audits passed. [Security review](docs/security/B17.md) covers residual OS timing and the deliberately restricted mapping.
+
+[PR #18](https://github.com/AdityaDabgotra/Bolkar/pull/18) merged at 18fe64f. [Head](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53281977345), [PR checks](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53281984950), [main](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53282301872) and [cleanup](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53282302014) passed. Remote branch deletion confirmed. No local feature branch. Windows verification includes native tests, package audits, Gitleaks, npm ci --ignore-scripts, npm run verify, npm run demo and npm run test:desktop.
+
+## B18 in progress
+
+[Design note](docs/design/B18-text-shortcuts.md). Complete the recorded acceptance tests and security review before merge.
+
+[Windows checks](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53282813773) passed the Unicode and keyboard fixture, scope and stop regressions, activation, 58 Node tests, smoke and cold launch, build, lint, formatting, type checks and audits. One approved edit and zero password writes were observed. The final revision repeats the scope and foreground check after UIA property reads. [Manual review](docs/security/B18.md) records target trust and interruption limits.

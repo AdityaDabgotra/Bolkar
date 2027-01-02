@@ -165,3 +165,7 @@ dotnet run --project native/Observe.Tests -c Release -- --input-tests
 ```
 
 The fixture counts a button invocation and a click on an image separately. It rejects stale controls, lost focus, inactive leases, replayed requests, blocked programs and the worker itself. Only controls enrolled by the fixture are eligible. The demo panel cannot issue input to other applications. [Windows input review](docs/security/B17.md)
+
+### Unicode and shortcuts
+
+The isolated input test also writes a synthetic multilingual value to a focused edit control using UI Automation. It verifies Ctrl+A and Ctrl+End using the fixture's actual selection and caret. It neither reads the clipboard nor types into a terminal. The test replaces the control with a password box and checks that no password-change event occurs. Use the isolated test desktop described above. [Text input review](docs/security/B18.md)
