@@ -15,6 +15,12 @@ internal static class Program
     [STAThread]
     private static int Main(string[] args)
     {
+        if (args is ["--display-probe"])
+        {
+            using var lab = new DisplayLab();
+            lab.Open();
+            return 0;
+        }
         if (args is ["--input-tests"]) return InputTests.Run();
         if (args is ["--input-window"]) return InputWindow.Run();
         if (args is ["--ocr-fixture"])
