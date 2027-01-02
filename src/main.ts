@@ -11,16 +11,11 @@ protocol.registerSchemesAsPrivileged([
 app.on("window-all-closed", () => app.quit());
 app.on("will-quit", () => globalShortcut.unregisterAll());
 
+let stopping = false;
 let stage = "Electron initialization";
 async function start() {
   await app.whenReady();
   if (process.platform !== "win32") throw new Error("Windows required");
-  stage = "emergency shortcut registration";
-  const close = await startWatchdog(() => {
-    console.error(`Emergency stop during ${stage}.`);
-    app.exit(23);
-  });
-  app.once("before-quit", close);
   stage = "isolated session";
   const isolated = session.fromPartition("bolkar-demo");
   isolated.setPermissionCheckHandler(() => false);
@@ -78,6 +73,15 @@ async function start() {
   window.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
   window.webContents.on("will-navigate", (event) => event.preventDefault());
   window.webContents.on("will-attach-webview", (event) => event.preventDefault());
+  // The hidden, empty window cannot run tasks. Do the synchronous construction
+  // before the first heartbeat, then require the stop gate before any navigation.
+  stage = "emergency shortcut registration";
+  const close = await startWatchdog(() => {
+    stopping = true;
+    console.error(`Emergency stop during ${stage}.`);
+    app.exit(23);
+  });
+  app.once("before-quit", close);
   window.once("ready-to-show", () => window.show());
   stage = "panel shortcut registration";
   const key = shortcut(process.argv);
@@ -98,6 +102,7 @@ async function start() {
 }
 
 start().catch((error: unknown) => {
+  if (stopping) return;
   const code = error instanceof Error && "errno" in error ? error.errno : undefined;
   const suffix = typeof code === "number" ? ` (${code})` : "";
   console.error(`Bolkar startup failed during ${stage}${suffix}.`);

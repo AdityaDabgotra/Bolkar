@@ -85,3 +85,12 @@ assert.ok(main.includes('isolated.protocol.handle("bolkar"'));
 assert.ok(main.includes("assets.get(request.url)"));
 assert.ok(main.includes("!assets.has(request.url)"));
 assert.doesNotMatch(main, /bypassCSP|supportFetchAPI|allowServiceWorkers|loadFile\(/);
+
+const construct = main.indexOf("new BrowserWindow(");
+const arm = main.indexOf("await startWatchdog(");
+assert.ok(construct >= 0 && arm > construct);
+assert.match(main.slice(construct, arm), /show: false/);
+for (const operation of ["window.show(", "globalShortcut.register(", "window.loadURL("]) {
+  assert.ok(main.indexOf(operation) > arm, operation);
+}
+console.log("Startup ordering checks passed");
