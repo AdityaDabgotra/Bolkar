@@ -6,6 +6,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="TesseractOCR" Version="[5.5.12]" />
+    <Compile Include="../Stop/StopGate.cs" Link="StopGate.cs" />
     <InternalsVisibleTo Include="Observe.Tests" />
   </ItemGroup>
 </Project>
