@@ -168,3 +168,5 @@ At 68aa63b the intentional cold-construction delay produced an emergency stop im
 ## B17 in progress
 
 [Design note](docs/design/B17-invoke-click.md). Complete the recorded acceptance tests and security review before merge.
+
+[Windows checks](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53281676175) passed the UIA invocation and image click tests in a separate fixture, including disarmed, replayed, self-targeting, changed generation, changed layout, stale geometry, denied app and lost focus cases. The 58 Node tests, Electron smoke, cold startup, native tests, build, format, types, lint and audits passed. [Security review](docs/security/B17.md) covers residual OS timing and the deliberately restricted mapping.

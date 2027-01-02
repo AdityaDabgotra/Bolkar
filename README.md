@@ -155,3 +155,13 @@ The [provider selector](platform/providers/provider.ts) supports four wire proto
 The Windows worker includes a one-use approval gate. A trusted application adapter must identify the exact effect, application and target. Sending, deleting, purchasing, installing, executing a command or changing a setting requires an individual Windows Hello verification. Missing verification, an unclear effect, a protected app, a changed target or a 30-second timeout blocks the operation. Speech, typed chat and screen instructions cannot approve it.
 
 The approval tests apply only simulated effects and use a test consent port. No executable, installer or transaction is launched. The demo panel is still disconnected from desktop dispatch. A human Windows Hello exercise on a configured device remains a release check. See the [policy review](docs/security/B16.md).
+
+## Windows input fixture
+
+Run the following only on an isolated, interactive Windows 11 x64 test desktop with Bolkar closed. It registers the emergency stop shortcut, opens a disposable window, moves the real mouse pointer and sends a click. Keep other windows out of the way and avoid using the keyboard or mouse during the run.
+
+```powershell
+dotnet run --project native/Observe.Tests -c Release -- --input-tests
+```
+
+The fixture counts a button invocation and a click on an image separately. It rejects stale controls, lost focus, inactive leases, replayed requests, blocked programs and the worker itself. Only controls enrolled by the fixture are eligible. The demo panel cannot issue input to other applications. [Windows input review](docs/security/B17.md)
