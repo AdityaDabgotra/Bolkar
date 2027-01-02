@@ -152,3 +152,5 @@ At 68aa63b the intentional cold-construction delay produced an emergency stop im
 ## B15 in progress
 
 [Design note](docs/design/B15-gemini.md). Complete the recorded acceptance tests and security review before merge.
+
+[Windows implementation run](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53278930591) passed 27 unit, 30 integration and one freeze test, the desktop smoke and cold-launch regression, native fixtures, formatting, type checks, lint, build, static checks, Gitleaks and package audits. The seven-profile matrix exercised both image/tool and OCR/JSON paths, unchanged endpoint binding and credential denial on unsupported capabilities. [Manual review](docs/security/B15.md) records remaining live tests. The user's local Windows environment is unavailable. Verification continues through GitHub Actions.

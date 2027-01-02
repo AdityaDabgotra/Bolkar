@@ -143,3 +143,9 @@ Local mode refuses explicit cloud model suffixes. Check your server settings and
 Use `anthropic` as the protocol, your exact model identifier, an HTTPS API root ending in `/v1` and `local` set to false for a remote provider. The adapter appends `/messages`. Enter accurate rates for the selected model. Save the profile with `npm run settings -- save C:\path\to\profile.json` and use `npm run settings -- key` for the native key dialog. Keep production secrets out of the repository, terminal and task history.
 
 The adapter streams text, base64 images and a single highlight tool. Turn off tools when a model only supports JSON. The offline fixture uses a randomly generated header value. It does not require an Anthropic account. [Adapter review](docs/security/B14.md)
+
+## Gemini and provider selection
+
+Use `gemini` as the protocol and an API root such as `https://generativelanguage.googleapis.com/v1beta`. Enter the bare model identifier, without a `models/` prefix. Set `local` to false for remote use, enter the model's rates and configure its key through the Windows dialog. The adapter uses the streaming content route. A prompt block, unsafe candidate, incomplete response or extra function call prevents a proposal.
+
+The [provider selector](platform/providers/provider.ts) supports four wire protocols. LM Studio, llama.cpp and vLLM use the chat-completions protocol with individual presets. `npm run test:integration` exercises all seven options using loopback servers. Tests check the endpoint, approved target, local OCR fallback, image capability and tool selection. They do not verify access to a production account. The desktop panel remains in demo mode. [Provider review](docs/security/B15.md)
