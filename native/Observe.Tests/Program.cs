@@ -15,11 +15,11 @@ internal static class Program
     [STAThread]
     private static int Main(string[] args)
     {
-        if (args is ["--display-probe"])
+        if (args is ["--dual-input-tests"])
         {
             using var lab = new DisplayLab();
             lab.Open();
-            return 0;
+            return InputTests.Run(true);
         }
         if (args is ["--input-tests"]) return InputTests.Run();
         if (args is ["--input-window", var pid] && int.TryParse(pid, out var parent) && parent > 0)

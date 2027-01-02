@@ -21,19 +21,22 @@ if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $expected) {
 }
 $archive = [System.IO.Compression.ZipFile]::OpenRead($file)
 try {
-    foreach ($entry in $archive.Entries) {
-        Write-Output ("LAB-FILE " + $entry.FullName)
-        if ($entry.Name -match '^[a-z0-9_-]+\.(exe|inf|cat|dll|txt)$') {
-            $path = Join-Path $root ([guid]::NewGuid().ToString('N') + '-' + $entry.Name)
-            [System.IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $path)
-            if ($entry.Name -match '\.(inf|txt)$') {
-                Get-Content -LiteralPath $path | Where-Object { $_ -match 'usbmm|license|share|rights|use |dist[r]|copy|fee' } | ForEach-Object { Write-Output ('LAB-INF ' + $_) }
-            } else {
-                $sig = Get-AuthenticodeSignature -LiteralPath $path
-                Write-Output ("LAB-SIGNER " + $sig.Status + ' ' + $sig.SignerCertificate.Subject)
-            }
-        }
+    New-Item -ItemType Directory -Path (Join-Path $root 'x64') | Out-Null
+    foreach ($name in 'usbmmidd.cat', 'usbmmIdd.inf', 'x64/usbmmIdd.dll', 'License.txt') {
+        $entry = $archive.GetEntry('usbmmidd_v2/' + $name)
+        if (-not $entry -or $entry.Length -gt 32MB) { throw 'Missing or oversized lab file' }
+        [System.IO.Compression.ZipFileExtensions]::ExtractToFile($entry, (Join-Path $root $name))
     }
 } finally {
     $archive.Dispose()
 }
+foreach ($name in 'usbmmidd.cat', 'x64/usbmmIdd.dll') {
+    $catalog = Get-AuthenticodeSignature -LiteralPath (Join-Path $root $name)
+    Write-Output ("LAB-SIGNER " + $catalog.Status + ' ' + $catalog.SignerCertificate.Subject)
+    if ($catalog.Status -ne 'Valid' -or $catalog.SignerCertificate.Subject -notmatch '^CN=Microsoft Windows Hardware Compatibility Publisher, O=Microsoft Corporation,') {
+        throw 'Untrusted hardware component'
+    }
+}
+# The inbox PnP utility verifies catalog membership and the Windows driver policy.
+& (Join-Path $env:SystemRoot 'System32\pnputil.exe') /add-driver (Join-Path $root 'usbmmIdd.inf')
+if ($LASTEXITCODE -ne 0) { throw 'Display package could not be staged' }
