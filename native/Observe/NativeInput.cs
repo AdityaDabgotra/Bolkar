@@ -25,6 +25,41 @@ internal static class NativeInput
         return sent == 2;
     }
 
+    private static readonly object PointerLock = new();
+    private static bool holding;
+
+    internal static bool Press(StopGate stop, CancellationToken token)
+    {
+        lock (PointerLock)
+        {
+            if (holding || token.IsCancellationRequested || !stop.Armed || !Environment.Is64BitProcess)
+                return false;
+            holding = SendInput(1, [new Input { MouseFlags = 2 }], Marshal.SizeOf<Input>()) == 1;
+            return holding;
+        }
+    }
+
+    [DllImport("user32.dll")]
+    private static extern bool SetCursorPos(int x, int y);
+
+    internal static bool MoveHeld(StopGate stop, CancellationToken token, int x, int y)
+    {
+        lock (PointerLock)
+        {
+            return holding && stop.Armed && !token.IsCancellationRequested && SetCursorPos(x, y);
+        }
+    }
+
+    internal static bool ReleasePointer()
+    {
+        lock (PointerLock)
+        {
+            if (!holding) return false;
+            holding = SendInput(1, [new Input { MouseFlags = 4 }], Marshal.SizeOf<Input>()) != 1;
+            return !holding;
+        }
+    }
+
     internal readonly record struct Stroke(ushort Key, bool Up, bool Extended = false);
 
     private static uint Keys(Stroke[] strokes)

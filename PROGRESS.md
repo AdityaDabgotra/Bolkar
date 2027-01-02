@@ -1,13 +1,13 @@
 # Bolkar progress
 
-**2 January 2027 · Approved · B00–B17 complete · B18 in progress**
+**2 January 2027 · Approved · B00–B18 complete · B19 in progress**
 
 Read the [approved plan](Bolkar-Plan.md) and [bootstrap design](docs/design/B00-bootstrap.md) before resuming. The user approved the full plan. Do not ask again between features.
 
 | Milestone | Evidence |
 | --- | --- |
 | Initial setup | Empty public repository verified. MIT license committed as e6012e4. |
-| Active branch | B18 on feature/text-shortcuts based on 18fe64f. |
+| Active branch | B19 on feature/pointer-switch based on 992ad19. |
 | Local workspace | Git initialized. Local shell and browser failed during Windows sandbox startup. Local files may predate this log. Preserve them when reconciling history. |
 | Recovery | The repeated startup failure triggered a stop. The user authorized an alternate route. Work continues through GitHub. |
 | Verification | The mock ran in an isolated JS harness with ordered output, eight rejected inputs and three interruption positions. The [Windows checks](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52958883488) passed npm ci, format, lint, strict types, 3 unit tests, 1 integration test, build, AST checks, Gitleaks and demo. The [upgrade run](https://github.com/AdityaDabgotra/Bolkar/actions/runs/52959011564) produced a clean npm audit. See the [manual review](docs/security/B00.md). |
@@ -173,8 +173,16 @@ At 68aa63b the intentional cold-construction delay produced an emergency stop im
 
 [PR #18](https://github.com/AdityaDabgotra/Bolkar/pull/18) merged at 18fe64f. [Head](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53281977345), [PR checks](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53281984950), [main](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53282301872) and [cleanup](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53282302014) passed. Remote branch deletion confirmed. No local feature branch. Windows verification includes native tests, package audits, Gitleaks, npm ci --ignore-scripts, npm run verify, npm run demo and npm run test:desktop.
 
-## B18 in progress
+## B18 complete
 
 [Design note](docs/design/B18-text-shortcuts.md). Complete the recorded acceptance tests and security review before merge.
 
 [Windows checks](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53282813773) passed the Unicode and keyboard fixture, scope and stop regressions, activation, 58 Node tests, smoke and cold launch, build, lint, formatting, type checks and audits. One approved edit and zero password writes were observed. The final revision repeats the scope and foreground check after UIA property reads. [Manual review](docs/security/B18.md) records target trust and interruption limits.
+
+[PR #19](https://github.com/AdityaDabgotra/Bolkar/pull/19) merged at 992ad19. [Head](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53283208233), [PR checks](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53283216670), [main](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53283623381) and [cleanup](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53283623385) passed. Remote branch deletion confirmed. No local feature branch. Windows verification includes native tests, package audits, Gitleaks, npm ci --ignore-scripts, npm run verify, npm run demo and npm run test:desktop.
+
+## B19 in progress
+
+[Design note](docs/design/B19-pointer-switch.md). Complete the recorded acceptance tests and security review before merge.
+
+[Windows checks](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53285781189) and [preview](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53285781247) passed at 77be6fd, including 58 Node tests, smoke and cold launch, native tests, build, format, strict types, lint, static checks and audits. Verified actual scrolling, an interrupted drag with one release and no drop, a full drag with one drop and activation across two Windows monitors. The first package was refused on publisher mismatch. The software-device API returned 0x8007007E in both jobs at 944c43a. SetupAPI registered a working display. Immediate activation verification failed in both jobs at 427b3c5. Observing asynchronous foreground activation resolved it without a second dispatch. [Review](docs/security/B19.md). Next after merge, cleanup and main checks is B20.

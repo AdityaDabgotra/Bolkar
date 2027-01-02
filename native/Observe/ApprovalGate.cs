@@ -17,6 +17,9 @@ internal enum EditKey { Unknown, SelectAll, End }
 internal sealed record LocalShortcut(EditKey Key) : Effect;
 internal sealed record LocalEdit(string Text) : Effect;
 internal sealed record LocalNavigation : Effect;
+internal sealed record LocalScroll(bool Down) : Effect;
+internal sealed record LocalDrag(Target Destination) : Effect;
+internal sealed record LocalSwitch(WindowIdentity From) : Effect;
 
 // Only a trusted adapter can classify the cumulative effect of a proposed
 // operation. No model, UIA name, renderer or IPC payload supplies this record.
@@ -47,8 +50,10 @@ internal sealed class ApprovalGate(Guid task, IConsent consent, TimeProvider clo
 
     private static bool Local(BoundAction item) => item.Effect switch
     {
-        LocalNavigation => item.Route is InputRoute.Invoke or InputRoute.Click or InputRoute.Scroll
-            or InputRoute.Drag or InputRoute.Switch,
+        LocalNavigation => item.Route is InputRoute.Invoke or InputRoute.Click,
+        LocalScroll => item.Route == InputRoute.Scroll,
+        LocalDrag drag => item.Route == InputRoute.Drag && drag.Destination.Reference != item.Target,
+        LocalSwitch change => item.Route == InputRoute.Switch && change.From.Handle != item.Owner.Handle,
         LocalShortcut shortcut => item.Route == InputRoute.Shortcut &&
             shortcut.Key is EditKey.SelectAll or EditKey.End,
         LocalEdit edit => item.Route == InputRoute.Type && edit.Text is { Length: > 0 and <= 256 } &&

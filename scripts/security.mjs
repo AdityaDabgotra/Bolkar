@@ -106,3 +106,15 @@ for (const operation of ["window.show(", "globalShortcut.register(", "window.loa
   assert.ok(main.indexOf(operation) > arm, operation);
 }
 console.log("Startup ordering checks passed");
+
+const lab = await readFile(".github/scripts/display-lab.ps1", "utf8");
+assert.ok(lab.includes("629b51e9944762bae73948171c65d09a79595cf4c771a82ebc003fbba5b24f51"));
+assert.match(lab, /Get-AuthenticodeSignature/);
+assert.match(lab, /Microsoft Windows Hardware Compatibility Publisher/);
+assert.doesNotMatch(lab, /certutil|Import-Certificate|bcdedit|deviceinstaller|Invoke-Expression/i);
+for (const name of ["windows", "preview"]) {
+  const ci = await readFile(`.github/workflows/${name}.yml`, "utf8");
+  assert.match(ci, /--dual-input-tests/);
+  assert.match(ci, /runs-on: windows-latest/);
+}
+console.log("Windows display lab checks passed");

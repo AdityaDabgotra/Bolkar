@@ -6,10 +6,13 @@ using System.Windows.Media.Imaging;
 
 internal static class InputWindow
 {
-    internal static int Run()
+    internal static int Run(int parent)
     {
         if (!Console.IsInputRedirected || !Console.IsOutputRedirected) return 1;
+        using var harness = System.Diagnostics.Process.GetProcessById(parent);
+        if (harness.MainModule?.FileName != Environment.ProcessPath || parent == Environment.ProcessId) return 1;
         var app = new Application();
+        var pointer = new PointerPad();
         var panel = new StackPanel();
         var button = new Button { Width = 160, Height = 70, Content = "Local fixture" };
         var image = new Image
@@ -88,7 +91,7 @@ internal static class InputWindow
                                 window.Hide();
                                 return "hidden";
                             default:
-                                return "denied";
+                                return pointer.Query(window, command, parent);
                         }
                     });
                     Console.WriteLine(reply);
