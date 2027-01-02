@@ -44,6 +44,13 @@ test("Ollama image, streamed reply, object tool and text fallback", async (t) =>
   t.after(fixture.close);
   const settings = native(fixture.settings);
   const model = ollama(settings, noKey);
+  let reads = 0;
+  const stopped = ollama(settings, async () => {
+    reads++;
+    return undefined;
+  });
+  await assert.rejects(propose(stopped, task, AbortSignal.abort()), { name: "AbortError" });
+  assert.equal(reads, 0);
   const signal = AbortSignal.timeout(5000);
   const usage = { input: 12, output: 4 };
   const image = { kind: "image", mediaType: "image/png", bytes: Uint8Array.of(1, 2, 3) } as const;

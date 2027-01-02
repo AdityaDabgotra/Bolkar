@@ -136,3 +136,5 @@ At 68aa63b the intentional cold-construction delay produced an emergency stop im
 ## B13 in progress
 
 [Design note](docs/design/B13-ollama.md). Complete the recorded acceptance tests and security review before merge.
+
+[Windows feature checks](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53276582306) passed all 45 Node tests, the desktop smoke and cold-start regression, native gates, build, formatting, strict types, lint and audits. Ollama integration tests cover a synthetic image, usage, JSON, tools and failure paths in the task loop. Added an explicit abort-before-key-read assertion for the final runs. [Security review](docs/security/B13.md) records loopback trust and compatibility constraints.

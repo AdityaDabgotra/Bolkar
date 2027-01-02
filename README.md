@@ -124,3 +124,16 @@ npm run check:local
 ```
 
 The optional check sends a fixed readiness prompt, accepts a streamed reply and prints a status message. It never opens the keychain or reads your desktop. It requires a keyless loopback server accepting the chat-completions streaming format. If it fails, check the exact model name, port, API prefix, server logs and streaming support. [Profile test coverage](docs/security/B12.md)
+
+## Native Ollama
+
+Select the name of a model already available on your local Ollama server. Run the following commands with your own model identifier.
+
+```powershell
+npm run settings -- local ollama my-model
+npm run check:local
+```
+
+The preset uses `http://127.0.0.1:11434` and adds `/api/chat`. To change the root, pass `--endpoint=http://127.0.0.1:PORT` with your port number. Add `--tools` or `--vision` only when the model supports those features. With tools off, the planner requests JSON and checks the proposed target. If a model is missing, verify the name and server status. Bolkar does not download weights or send the request to another provider.
+
+Local mode refuses explicit cloud model suffixes. Check your server settings and model provenance separately because a loopback process can forward data. See the [Ollama review](docs/security/B13.md).
