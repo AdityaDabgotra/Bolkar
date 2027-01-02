@@ -144,3 +144,5 @@ At 68aa63b the intentional cold-construction delay produced an emergency stop im
 ## B14 in progress
 
 [Design note](docs/design/B14-anthropic.md). Complete the recorded acceptance tests and security review before merge.
+
+[Windows checks](https://github.com/AdityaDabgotra/Bolkar/actions/runs/53277666244) passed 27 unit, 20 integration and one freeze test, Electron smoke, cold launch, native checks, formatting, lint, types, build and security scans. The Messages fixture inspected a synthetic header and base64 input, fragmented tool JSON, token counters, interrupted sockets and sanitized errors. [Manual review](docs/security/B14.md) records limitations. No cloud request or live key was used.

@@ -137,3 +137,9 @@ npm run check:local
 The preset uses `http://127.0.0.1:11434` and adds `/api/chat`. To change the root, pass `--endpoint=http://127.0.0.1:PORT` with your port number. Add `--tools` or `--vision` only when the model supports those features. With tools off, the planner requests JSON and checks the proposed target. If a model is missing, verify the name and server status. Bolkar does not download weights or send the request to another provider.
 
 Local mode refuses explicit cloud model suffixes. Check your server settings and model provenance separately because a loopback process can forward data. See the [Ollama review](docs/security/B13.md).
+
+## Anthropic Messages
+
+Use `anthropic` as the protocol, your exact model identifier, an HTTPS API root ending in `/v1` and `local` set to false for a remote provider. The adapter appends `/messages`. Enter accurate rates for the selected model. Save the profile with `npm run settings -- save C:\path\to\profile.json` and use `npm run settings -- key` for the native key dialog. Keep production secrets out of the repository, terminal and task history.
+
+The adapter streams text, base64 images and a single highlight tool. Turn off tools when a model only supports JSON. The offline fixture uses a randomly generated header value. It does not require an Anthropic account. [Adapter review](docs/security/B14.md)
