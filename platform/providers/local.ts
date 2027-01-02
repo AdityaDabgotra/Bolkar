@@ -6,12 +6,20 @@ export const presets = [
   { id: "vllm", name: "vLLM", port: 8000 },
 ] as const;
 
+const ollama = { id: "ollama", name: "Ollama", port: 11434 } as const;
+export const localServers = [...presets, ollama] as const;
+
+export function localRoot(preset: (typeof localServers)[number]) {
+  const prefix = preset.id === "ollama" ? "" : "/v1";
+  return `http://127.0.0.1:${preset.port}${prefix}`;
+}
+
 export function localProfile(args: readonly string[]) {
   const [id, model, ...options] = args;
-  const preset = presets.find((item) => item.id === id);
+  const preset = localServers.find((item) => item.id === id);
   if (!preset || !model) throw new Error("Select a local server and model");
   const seen = new Set<string>();
-  let endpoint = `http://127.0.0.1:${preset.port}/v1`;
+  let endpoint = localRoot(preset);
   for (const option of options) {
     const name = option.startsWith("--endpoint=") ? "--endpoint" : option;
     if (seen.has(name)) throw new Error("Duplicate profile option");
@@ -20,7 +28,7 @@ export function localProfile(args: readonly string[]) {
     seen.add(name);
   }
   return profile({
-    protocol: "chat",
+    protocol: preset.id === "ollama" ? "ollama" : "chat",
     model,
     endpoint,
     tools: seen.has("--tools"),
